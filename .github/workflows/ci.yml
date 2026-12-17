@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-test-package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and dev tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" ruff build
+
+      - name: Lint with ruff
+        run: ruff check doppel benchmark dashboard.py scripts tests
+
+      - name: Export clean release and enforce privacy gate
+        run: |
+          rm -rf /tmp/ci-release
+          python scripts/prepare_release.py --out /tmp/ci-release
+          python scripts/privacy_check.py /tmp/ci-release/doppel-*
+
+      - name: Run offline test suite
+        run: python -m pytest -q
+
+      - name: Verify local fixture benchmark
+        run: python benchmark/local_eval.py
+
+      - name: Build wheel and verify clean installation
+        run: |
+          python -m build --wheel --outdir dist-ci
+          python -m venv /tmp/ci-wheel
+          /tmp/ci-wheel/bin/pip install dist-ci/doppel-*.whl
+          cd /tmp
+          /tmp/ci-wheel/bin/doppel --help
+          /tmp/ci-wheel/bin/doppel scan --replay "${{ github.workspace }}/cassettes/vampi/" --report /tmp/ci-report.html
+          test -s /tmp/ci-report.html

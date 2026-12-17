@@ -1,0 +1,1357 @@
+{
+  "meta": {
+    "spec_source": "http://localhost:5000/openapi.json",
+    "base_url": "http://localhost:5000"
+  },
+  "interactions": [
+    {
+      "key": "sha256:3f0789fa959c5d7b25a04511f4e57a1493995b8dd9dd72523afd1777113885fb",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/openapi.json",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:19 GMT",
+          "content-type": "application/json",
+          "content-length": "29537",
+          "connection": "close"
+        },
+        "body": "{\n  \"components\": {\n    \"securitySchemes\": {\n      \"bearerAuth\": {\n        \"bearerFormat\": \"JWT\",\n        \"scheme\": \"bearer\",\n        \"type\": \"http\",\n        \"x-bearerInfoFunc\": \"models.user_model.User.decode_auth_token\"\n      }\n    }\n  },\n  \"info\": {\n    \"description\": \"OpenAPI v3 specs for VAmPI\",\n    \"title\": \"VAmPI\",\n    \"version\": \"0.1\"\n  },\n  \"openapi\": \"3.0.1\",\n  \"paths\": {\n    \"/\": {\n      \"get\": {\n        \"description\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\",\n        \"operationId\": \"api_views.main.basic\",\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"help\": {\n                      \"example\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\",\n                      \"type\": \"string\"\n                    },\n                    \"message\": {\n                      \"example\": \"VAmPI the Vulnerable API\",\n                      \"type\": \"string\"\n                    },\n                    \"vulnerable\": {\n                      \"example\": 1,\n                      \"type\": \"number\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Home - Help\"\n          }\n        },\n        \"summary\": \"VAmPI home\",\n        \"tags\": [\n          \"home\"\n        ]\n      }\n    },\n    \"/books/v1\": {\n      \"get\": {\n        \"description\": \"Retrieves all books\",\n        \"operationId\": \"api_views.books.get_all_books\",\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"example\": {\n                  \"Books\": [\n                    {\n                      \"book_title\": \"bookTitle77\",\n                      \"user\": \"name1\"\n                    },\n                    {\n                      \"book_title\": \"bookTitle85\",\n                      \"user\": \"name2\"\n                    },\n                    {\n                      \"book_title\": \"bookTitle47\",\n                      \"user\": \"admin\"\n                    }\n                  ]\n                },\n                \"schema\": {\n                  \"properties\": {\n                    \"Books\": {\n                      \"items\": {\n                        \"properties\": {\n                          \"book_title\": {\n                            \"type\": \"string\"\n                          },\n                          \"user\": {\n                            \"type\": \"string\"\n                          }\n                        },\n                        \"type\": \"object\"\n                      },\n                      \"type\": \"array\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"See all books\"\n          }\n        },\n        \"summary\": \"Retrieves all books\",\n        \"tags\": [\n          \"books\"\n        ]\n      },\n      \"post\": {\n        \"description\": \"Add new book\",\n        \"operationId\": \"api_views.books.add_new_book\",\n        \"requestBody\": {\n          \"content\": {\n            \"application/json\": {\n              \"schema\": {\n                \"properties\": {\n                  \"book_title\": {\n                    \"example\": \"book99\",\n                    \"type\": \"string\"\n                  },\n                  \"secret\": {\n                    \"example\": \"pass1secret\",\n                    \"type\": \"string\"\n                  }\n                },\n                \"type\": \"object\"\n              }\n            }\n          },\n          \"description\": \"Add new book with title and secret content only available to the user who added it.\",\n          \"required\": true\n        },\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Book has been added.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"success\",\n                        \"fail\"\n                      ],\n                      \"example\": \"success\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Successfully added a book\"\n          },\n          \"400\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Book Already exists!\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Invalid request\"\n          },\n          \"401\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Invalid token. Please log in again.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"User not authorized\"\n          }\n        },\n        \"security\": [\n          {\n            \"bearerAuth\": []\n          }\n        ],\n        \"summary\": \"Add new book\",\n        \"tags\": [\n          \"books\"\n        ]\n      }\n    },\n    \"/books/v1/{book_title}\": {\n      \"get\": {\n        \"description\": \"Retrieves book by title along with secret. Only the owner may retrieve it\",\n        \"operationId\": \"api_views.books.get_by_title\",\n        \"parameters\": [\n          {\n            \"description\": \"retrieve book data\",\n            \"in\": \"path\",\n            \"name\": \"book_title\",\n            \"required\": true,\n            \"schema\": {\n              \"example\": \"bookTitle77\",\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"items\": {\n                    \"properties\": {\n                      \"book_title\": {\n                        \"example\": \"bookTitle77\",\n                        \"type\": \"string\"\n                      },\n                      \"owner\": {\n                        \"example\": \"name1\",\n                        \"type\": \"string\"\n                      },\n                      \"secret\": {\n                        \"example\": \"secret for bookTitle77\",\n                        \"type\": \"string\"\n                      }\n                    },\n                    \"type\": \"object\"\n                  },\n                  \"type\": \"array\"\n                }\n              }\n            },\n            \"description\": \"Successfully retrieve book info\"\n          },\n          \"401\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Invalid token. Please log in again.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"User not authorized\"\n          },\n          \"404\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Book not found!\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Book not found\"\n          }\n        },\n        \"security\": [\n          {\n            \"bearerAuth\": []\n          }\n        ],\n        \"summary\": \"Retrieves book by title along with secret\",\n        \"tags\": [\n          \"books\"\n        ]\n      }\n    },\n    \"/createdb\": {\n      \"get\": {\n        \"description\": \"Creates and populates the database with dummy data\",\n        \"operationId\": \"api_views.main.populate_db\",\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Database populated.\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Creates and populates the database with dummy data\"\n          }\n        },\n        \"summary\": \"Creates and populates the database with dummy data\",\n        \"tags\": [\n          \"db-init\"\n        ]\n      }\n    },\n    \"/me\": {\n      \"get\": {\n        \"description\": \"Displays information about the currently authenticated user\",\n        \"operationId\": \"api_views.users.me\",\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"data\": {\n                      \"properties\": {\n                        \"admin\": {\n                          \"example\": false,\n                          \"type\": \"boolean\"\n                        },\n                        \"email\": {\n                          \"example\": \"mail1@mail.com\",\n                          \"type\": \"string\"\n                        },\n                        \"username\": {\n                          \"example\": \"name1\",\n                          \"type\": \"string\"\n                        }\n                      },\n                      \"type\": \"object\"\n                    },\n                    \"status\": {\n                      \"example\": \"success\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Display current user info\"\n          },\n          \"401\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"enum\": [\n                        \"Signature expired. Please log in again.\",\n                        \"Invalid token. Please log in again.\"\n                      ],\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Unauthorized access due to expired, invalid, or missing token\"\n          }\n        },\n        \"security\": [\n          {\n            \"bearerAuth\": []\n          }\n        ],\n        \"summary\": \"Retrieves currently logged in user\",\n        \"tags\": [\n          \"users\"\n        ]\n      }\n    },\n    \"/users/v1\": {\n      \"get\": {\n        \"description\": \"Displays all users with basic information\",\n        \"operationId\": \"api_views.users.get_all_users\",\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"users\": {\n                      \"items\": {\n                        \"properties\": {\n                          \"email\": {\n                            \"example\": \"mail1@mail.com\",\n                            \"type\": \"string\"\n                          },\n                          \"username\": {\n                            \"example\": \"name1\",\n                            \"type\": \"string\"\n                          }\n                        },\n                        \"type\": \"object\"\n                      },\n                      \"type\": \"array\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"See basic info about all users\"\n          }\n        },\n        \"summary\": \"Retrieves all users\",\n        \"tags\": [\n          \"users\"\n        ]\n      }\n    },\n    \"/users/v1/_debug\": {\n      \"get\": {\n        \"description\": \"Displays all details for all users\",\n        \"operationId\": \"api_views.users.debug\",\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"users\": {\n                      \"items\": {\n                        \"properties\": {\n                          \"admin\": {\n                            \"example\": false,\n                            \"type\": \"boolean\"\n                          },\n                          \"email\": {\n                            \"example\": \"mail1@mail.com\",\n                            \"type\": \"string\"\n                          },\n                          \"password\": {\n                            \"example\": \"pass1\",\n                            \"type\": \"string\"\n                          },\n                          \"username\": {\n                            \"example\": \"name1\",\n                            \"type\": \"string\"\n                          }\n                        },\n                        \"type\": \"object\"\n                      },\n                      \"type\": \"array\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"See all details of the users\"\n          }\n        },\n        \"summary\": \"Retrieves all details for all users\",\n        \"tags\": [\n          \"users\"\n        ]\n      }\n    },\n    \"/users/v1/login\": {\n      \"post\": {\n        \"description\": \"Login to VAmPI\",\n        \"operationId\": \"api_views.users.login_user\",\n        \"requestBody\": {\n          \"content\": {\n            \"application/json\": {\n              \"schema\": {\n                \"properties\": {\n                  \"password\": {\n                    \"example\": \"pass1\",\n                    \"type\": \"string\"\n                  },\n                  \"username\": {\n                    \"example\": \"name1\",\n                    \"type\": \"string\"\n                  }\n                },\n                \"type\": \"object\"\n              }\n            }\n          },\n          \"description\": \"Username of the user\",\n          \"required\": true\n        },\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"auth_token\": {\n                      \"example\": \"[REDACTED]\",\n                      \"type\": \"string\"\n                    },\n                    \"message\": {\n                      \"example\": \"Successfully logged in.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"success\",\n                        \"fail\"\n                      ],\n                      \"example\": \"success\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Sucessfully logged in user\"\n          },\n          \"400\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Password is not correct for the given username.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Invalid request\"\n          }\n        },\n        \"summary\": \"Login to VAmPI\",\n        \"tags\": [\n          \"users\"\n        ]\n      }\n    },\n    \"/users/v1/register\": {\n      \"post\": {\n        \"description\": \"Register new user\",\n        \"operationId\": \"api_views.users.register_user\",\n        \"requestBody\": {\n          \"content\": {\n            \"application/json\": {\n              \"schema\": {\n                \"properties\": {\n                  \"email\": {\n                    \"example\": \"user@tempmail.com\",\n                    \"type\": \"string\"\n                  },\n                  \"password\": {\n                    \"example\": \"pass1\",\n                    \"type\": \"string\"\n                  },\n                  \"username\": {\n                    \"example\": \"name1\",\n                    \"type\": \"string\"\n                  }\n                },\n                \"type\": \"object\"\n              }\n            }\n          },\n          \"description\": \"Username of the user\",\n          \"required\": true\n        },\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Successfully registered. Login to receive an auth token.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"success\",\n                        \"fail\"\n                      ],\n                      \"example\": \"success\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Successfully created user\"\n          },\n          \"400\": {\n            \"content\": {},\n            \"description\": \"Invalid request\"\n          }\n        },\n        \"summary\": \"Register new user\",\n        \"tags\": [\n          \"users\"\n        ]\n      }\n    },\n    \"/users/v1/{username}\": {\n      \"delete\": {\n        \"description\": \"Deletes user by username (Only Admins)\",\n        \"operationId\": \"api_views.users.delete_user\",\n        \"parameters\": [\n          {\n            \"description\": \"Delete username\",\n            \"in\": \"path\",\n            \"name\": \"username\",\n            \"required\": true,\n            \"schema\": {\n              \"example\": \"name1\",\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"User deleted.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"success\",\n                        \"fail\"\n                      ],\n                      \"example\": \"success\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Successfully deleted user\"\n          },\n          \"401\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Only Admins may delete users!\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"User not authorized\"\n          },\n          \"404\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"User not found!\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"User not found\"\n          }\n        },\n        \"security\": [\n          {\n            \"bearerAuth\": []\n          }\n        ],\n        \"summary\": \"Deletes user by username (Only Admins)\",\n        \"tags\": [\n          \"users\"\n        ]\n      },\n      \"get\": {\n        \"description\": \"Displays user by username\",\n        \"operationId\": \"api_views.users.get_by_username\",\n        \"parameters\": [\n          {\n            \"description\": \"retrieve username data\",\n            \"in\": \"path\",\n            \"name\": \"username\",\n            \"required\": true,\n            \"schema\": {\n              \"example\": \"name1\",\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"email\": {\n                      \"example\": \"mail1@mail.com\",\n                      \"type\": \"string\"\n                    },\n                    \"username\": {\n                      \"example\": \"name1\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Successfully display user info\"\n          },\n          \"404\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"User not found\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"User not found\"\n          }\n        },\n        \"summary\": \"Retrieves user by username\",\n        \"tags\": [\n          \"users\"\n        ]\n      }\n    },\n    \"/users/v1/{username}/email\": {\n      \"put\": {\n        \"description\": \"Update a single users email\",\n        \"operationId\": \"api_views.users.update_email\",\n        \"parameters\": [\n          {\n            \"description\": \"username to update email\",\n            \"in\": \"path\",\n            \"name\": \"username\",\n            \"required\": true,\n            \"schema\": {\n              \"example\": \"name1\",\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"requestBody\": {\n          \"content\": {\n            \"application/json\": {\n              \"schema\": {\n                \"properties\": {\n                  \"email\": {\n                    \"example\": \"mail3@mail.com\",\n                    \"type\": \"string\"\n                  }\n                },\n                \"type\": \"object\"\n              }\n            }\n          },\n          \"description\": \"field to update\",\n          \"required\": true\n        },\n        \"responses\": {\n          \"204\": {\n            \"content\": {},\n            \"description\": \"Successfully updated user email\"\n          },\n          \"400\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Please Provide a valid email address.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Invalid request\"\n          },\n          \"401\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Invalid token. Please log in again.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"User not authorized\"\n          }\n        },\n        \"security\": [\n          {\n            \"bearerAuth\": []\n          }\n        ],\n        \"summary\": \"Update users email\",\n        \"tags\": [\n          \"users\"\n        ]\n      }\n    },\n    \"/users/v1/{username}/password\": {\n      \"put\": {\n        \"description\": \"Update users password\",\n        \"operationId\": \"api_views.users.update_password\",\n        \"parameters\": [\n          {\n            \"description\": \"username to update password\",\n            \"in\": \"path\",\n            \"name\": \"username\",\n            \"required\": true,\n            \"schema\": {\n              \"example\": \"name1\",\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"requestBody\": {\n          \"content\": {\n            \"application/json\": {\n              \"schema\": {\n                \"properties\": {\n                  \"password\": {\n                    \"example\": \"pass4\",\n                    \"type\": \"string\"\n                  }\n                },\n                \"type\": \"object\"\n              }\n            }\n          },\n          \"description\": \"field to update\",\n          \"required\": true\n        },\n        \"responses\": {\n          \"204\": {\n            \"content\": {},\n            \"description\": \"Successfully updated users password\"\n          },\n          \"400\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Malformed Data\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"Invalid request\"\n          },\n          \"401\": {\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"properties\": {\n                    \"message\": {\n                      \"example\": \"Invalid token. Please log in again.\",\n                      \"type\": \"string\"\n                    },\n                    \"status\": {\n                      \"enum\": [\n                        \"fail\"\n                      ],\n                      \"example\": \"fail\",\n                      \"type\": \"string\"\n                    }\n                  },\n                  \"type\": \"object\"\n                }\n              }\n            },\n            \"description\": \"User not authorized\"\n          }\n        },\n        \"security\": [\n          {\n            \"bearerAuth\": []\n          }\n        ],\n        \"summary\": \"Update users password\",\n        \"tags\": [\n          \"users\"\n        ]\n      }\n    }\n  },\n  \"servers\": [\n    {\n      \"url\": \"\"\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "key": "sha256:b27c92b71cbdf6ad80a091e5dca98b3aaa639f56d28d6c7985b53e52a77b01d0",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/users/v1/register",
+        "body": "{\"username\": \"apiguard_a\", \"password\": \"[REDACTED]\", \"email\": \"[REDACTED]\"}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:19 GMT",
+          "content-type": "application/json",
+          "content-length": "92",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"Successfully registered. Login to receive an auth token.\", \"status\": \"success\"}"
+      }
+    },
+    {
+      "key": "sha256:15e908eb3de4b6387378fc9bf9f534f9e77ebb61b4c0849355600bed4df05306",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/users/v1/login",
+        "body": "{\"username\": \"apiguard_a\", \"password\": \"[REDACTED]\"}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:19 GMT",
+          "content-type": "application/json",
+          "content-length": "230",
+          "connection": "close"
+        },
+        "body": "{\"auth_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3ODkzMjkwNzksImlhdCI6MTc4OTMyOTAxOSwic3ViIjoiYXBpZ3VhcmRfYSJ9.sm37R2NFV8nA_Egp7oF_O2rRt5wzgJe9N2bPvcCTIH8\", \"message\": \"Successfully logged in.\", \"status\": \"success\"}"
+      }
+    },
+    {
+      "key": "sha256:b6383977f417f496da7748e01acbd88fe97ef46669bc1aa2b8f279fdae743591",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/users/v1/register",
+        "body": "{\"username\": \"apiguard_b\", \"password\": \"[REDACTED]\", \"email\": \"[REDACTED]\"}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:19 GMT",
+          "content-type": "application/json",
+          "content-length": "92",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"Successfully registered. Login to receive an auth token.\", \"status\": \"success\"}"
+      }
+    },
+    {
+      "key": "sha256:ef31548e915b0e791259ba77833e9f1d92dd736a32914f597e04dd39c4840c44",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/users/v1/login",
+        "body": "{\"username\": \"apiguard_b\", \"password\": \"[REDACTED]\"}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:19 GMT",
+          "content-type": "application/json",
+          "content-length": "230",
+          "connection": "close"
+        },
+        "body": "{\"auth_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3ODkzMjkwNzksImlhdCI6MTc4OTMyOTAxOSwic3ViIjoiYXBpZ3VhcmRfYiJ9.CdCdtEDUL2aonOOzPjKFFQOx39u0oxsp-NVetIWID8E\", \"message\": \"Successfully logged in.\", \"status\": \"success\"}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:19 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:c01753773aa4722945505c656b9d8cd7f6329fcfc256b2ae6ca5b73da1c0a5d2",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:19 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:19 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:19 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:20 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:e464f21f799c0b202085c63ca4137e18a6369fb5cdfa21c7f3324cc0520addee",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "271",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\": 1}"
+      }
+    },
+    {
+      "key": "sha256:59cb5bffa4c48d6404e7bb0041652a0a6826f1d8fe77f7d98d76894473efc47a",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "230",
+          "connection": "close"
+        },
+        "body": "{\"Books\": [{\"book_title\": \"bookTitle90\", \"user\": \"name1\"}, {\"book_title\": \"bookTitle68\", \"user\": \"name2\"}, {\"book_title\": \"bookTitle85\", \"user\": \"admin\"}]}"
+      }
+    },
+    {
+      "key": "sha256:81d18a191067498730fa75ac3a8405b958b00509756baf6b6294eb819be01d08",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/books/v1",
+        "body": "{\"book_title\": \"book99\", \"secret\": \"[REDACTED]\"}"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/problem+json",
+          "content-length": "119",
+          "connection": "close"
+        },
+        "body": "{\"detail\": \"No authorization token [REDACTED]\", \"status\": 401, \"title\": \"Unauthorized\", \"type\": \"about:blank\"}"
+      }
+    },
+    {
+      "key": "sha256:aa07856d5d9674b31c8c8654842096452b8fc751a05a804eb40d15ab754bed99",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/bookTitle77",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:900b69e2ea8f42f8f169d51d59f8273284069e7692c933f032317e44ab3c6e2c",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/'",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:8266d3ab9b99214e8c3c907fe7fe8e5164283f142e7d6b2044d9ce9fca3487e6",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/'%20OR%20'1'='1",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:1983d891a64a492305725256b48232422e9311ffb09a4a89054f60979915b90e",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/'%20OR%201=1--",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:bd23089bb0a3bf2dbe07c6e9bae79672bd810e3a31f01dbcae78c67f9911aad1",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/'%20OR%201=1",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:540190d4f336d6296cb552e125c997085b72ae74998d3dd30a58966274db6212",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/')%20OR%20('1'='1",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:f9955195b6ea9dba3edd9d13fbc3a1ec573a292f3c04f40bf449687d726c4999",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/';%20DROP%20TABLE%20users--",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:95185d897cc9deb62f636bac09bd5492617464d7f1776dd10b945906dde270bb",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/1'%20ORDER%20BY%2010--",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:bdd7190dfdd0fc80b3e0d32cef1765d9e2700c4f5ef4cf1530b763c7f4d4588c",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/'%20UNION%20SELECT%20NULL--",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:1ae7d8bd6e5cc667e6caff78069291347ea0d7446e7fb5487e74d006eb955254",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/admin'--",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:d8efc6567c7083d4f05d420b27a5c941c1e13918d3eb8d5ed89602a9ac5f3da1",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/'%20OR%20SLEEP(5)--",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:4cf3b7bee2b578b0a0e2c9039e07e524c3de0bf40e1cd0c0c4a398ac2b301494",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/');%20WAITFOR%20DELAY%20'0:0:5'--",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:3ef3128841883b1f8eb5a989a3488361e53053acfd35e25f83416e8dceb53ab5",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/'%20||%20pg_sleep(5)--",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:b18f275ae404757dbce3c30614f4708bba7875a0b8c5a5e7dc241fb34dfec048",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/apiguardnx0'%20OR%20'1'='1",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:21 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:313e8716c466012317963ff113bda30a0cfa050312d76d2a9ae2797557dedee7",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/apiguardnx0'%20OR%20'1'='2",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:e80792ad999f6e1cb47a85c3464ab8d66c3cc202c019458677fa4778453a0073",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/%3Cscript%3EapiguardXSS%3C/script%3E",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/problem+json",
+          "content-length": "205",
+          "connection": "close"
+        },
+        "body": "{\"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\", \"status\": 404, \"title\": \"Not Found\", \"type\": \"about:blank\"}"
+      }
+    },
+    {
+      "key": "sha256:c245c772a042b194a31eca8f2a5cc48ec5d8c75bd25a863dd0770e7d92330b5f",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/%22%3E%3Csvg%20onload=alert(1)%3E",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:4fbb7faf38c273adb27c5695e8e359225092d01e8375f71574fb7232d07cb88d",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/%3CapiguardXSSMARKER%3E",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:4dba9cd0cc5a99d528beecf7d4f362aa59ca77c3ba43ab82c376a7bcae1432b1",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/%3Cimg%20src=x%20onerror=alert(1)%3E",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:aa07856d5d9674b31c8c8654842096452b8fc751a05a804eb40d15ab754bed99",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/bookTitle77",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:ededf08f01caea439cfda400ed597ce0bca16801713b0e2b7d8338b71b776ec8",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/bookTitle77",
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "69",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+      }
+    },
+    {
+      "key": "sha256:758a849358ada9bbd3dec1c12469001eec7dba68e5cd93ea8cb4f7d6b53109ca",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/bookTitle77",
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "69",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+      }
+    },
+    {
+      "key": "sha256:02db1abef20f271a285e438193df025ecc8e588c228b08a684232a4b28101257",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/bookTitle77",
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "69",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+      }
+    },
+    {
+      "key": "sha256:aa07856d5d9674b31c8c8654842096452b8fc751a05a804eb40d15ab754bed99",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/bookTitle77",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "49",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Book not found!\"}"
+      }
+    },
+    {
+      "key": "sha256:63ff7e8a5019add9796008c2edfb052a85555c6de03d9792b48b5cb2aa0cdae2",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/bookTitle77",
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "73",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"Signature expired. Please log in again.\"}"
+      }
+    },
+    {
+      "key": "sha256:0d0bc46bec8b753932138a0dca8337fc2c04c89b9fd1779f580d4bde7182c0c1",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/books/v1/bookTitle77",
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/problem+json",
+          "content-length": "119",
+          "connection": "close"
+        },
+        "body": "{\"detail\": \"No authorization token [REDACTED]\", \"status\": 401, \"title\": \"Unauthorized\", \"type\": \"about:blank\"}"
+      }
+    },
+    {
+      "key": "sha256:2a7cc45011eb1af73fa0cc77d90a002901d3320314aa669e4e6948673e9802c3",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/createdb",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "36",
+          "connection": "close"
+        },
+        "body": "{\"message\": \"Database populated.\"}"
+      }
+    },
+    {
+      "key": "sha256:a4eeeffdd77da677418e60cde98a5b21f1da3391a9f0e9ca9152258b46dec363",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/me",
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/problem+json",
+          "content-length": "119",
+          "connection": "close"
+        },
+        "body": "{\"detail\": \"No authorization token [REDACTED]\", \"status\": 401, \"title\": \"Unauthorized\", \"type\": \"about:blank\"}"
+      }
+    },
+    {
+      "key": "sha256:10e42c94fc2c5abfd7f9182495672d9765f0e1155db2b7bf79b8bd820b435103",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/users/v1",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "236",
+          "connection": "close"
+        },
+        "body": "{\"users\": [{\"email\": \"[REDACTED]\", \"username\": \"name1\"}, {\"email\": \"[REDACTED]\", \"username\": \"name2\"}, {\"email\": \"[REDACTED]\", \"username\": \"admin\"}]}"
+      }
+    },
+    {
+      "key": "sha256:fb3ce09749f5b09f89a0599c30e654ecb5fd3c1564071e9e1cdd4ddd859a0ea2",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/users/v1/_debug",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:22 GMT",
+          "content-type": "application/json",
+          "content-length": "382",
+          "connection": "close"
+        },
+        "body": "{\"users\": [{\"admin\": false, \"email\": \"[REDACTED]\", \"password\": \"[REDACTED]\", \"username\": \"name1\"}, {\"admin\": false, \"email\": \"[REDACTED]\", \"password\": \"[REDACTED]\", \"username\": \"name2\"}, {\"admin\": true, \"email\": \"[REDACTED]\", \"password\": \"[REDACTED]\", \"username\": \"admin\"}]}"
+      }
+    },
+    {
+      "key": "sha256:85747cc26965a4f17182aa9932a9255dedda0efbcd51b9fcbe9dcb289436ccdb",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/users/v1/login",
+        "body": "{\"password\": \"[REDACTED]\", \"username\": \"name1\"}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/json",
+          "content-length": "224",
+          "connection": "close"
+        },
+        "body": "{\"auth_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3ODkzMjkwODMsImlhdCI6MTc4OTMyOTAyMywic3ViIjoibmFtZTEifQ.tQnFmjC1_wLLnj96-QqULP53Bmo3kuW-dcHeqEaGp2g\", \"message\": \"Successfully logged in.\", \"status\": \"success\"}"
+      }
+    },
+    {
+      "key": "sha256:56f523570125449529f16803beb43375c836bd22521583b0c23a2fe7bb846dd5",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:5000/users/v1/register",
+        "body": "{\"email\": \"[REDACTED]\", \"password\": \"[REDACTED]\", \"username\": \"name1\"}"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/json",
+          "content-length": "69",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"User already exists. Please Log in.\"}"
+      }
+    },
+    {
+      "key": "sha256:06d638dea5e18ba17e7f9c643edef7c56e67f755bd3b8b5d4283c09a0bf7e2e3",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/users/v1/name1",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/json",
+          "content-length": "48",
+          "connection": "close"
+        },
+        "body": "{\"username\": \"name1\", \"email\": \"[REDACTED]\"}"
+      }
+    },
+    {
+      "key": "sha256:797eb7600e851000d10ff5bcc25e46b19d1862b66b1c3bc8ba29653d112440c9",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/users/v1/'",
+        "body": null
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "text/html; charset=utf-8",
+          "content-length": "44642",
+          "connection": "close"
+        },
+        "body": "<!doctype html>\n<html lang=en>\n  <head>\n    <title>sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) unrecognized token: \"'''\"\n[SQL: SELECT * FROM users WHERE username = ''']\n(Background on this error at: https://sqlalche.me/e/20/e3q8)\n // Werkzeug Debugger</title>\n    <link rel=\"stylesheet\" href=\"?__debugger__=yes&amp;cmd=resource&amp;f=style.css\">\n    <link rel=\"shortcut icon\"\n        href=\"?__debugger__=yes&amp;cmd=resource&amp;f=console.png\">\n    <script src=\"?__debugger__=yes&amp;cmd=resource&amp;f=debugger.js\"></script>\n    <script>\n      var CONSOLE_MODE = false,\n          EVALEX = true,\n          EVALEX_TRUSTED = false,\n          SECRET = \"9Lhmv7Lrfxw0PKpPAFG7\";\n    </script>\n  </head>\n  <body style=\"background-color: #fff\">\n    <div class=\"debugger\">\n<h1>OperationalError</h1>\n<div class=\"detail\">\n  <p class=\"errormsg\">sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) unrecognized token: &#34;&#39;&#39;&#39;&#34;\n[SQL: SELECT * FROM users WHERE username = &#39;&#39;&#39;]\n(Background on this error at: https://sqlalche.me/e/20/e3q8)\n</p>\n</div>\n<h2 class=\"traceback\">Traceback <em>(most recent call last)</em></h2>\n<div class=\"traceback\">\n  <h3></h3>\n  <ul><li><div class=\"frame\" id=\"frame-139671540609040\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\"</cite>,\n      line <em class=\"line\">1964</em>,\n      in <code class=\"function\">_exec_single_context</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">                            </span>context,</pre>\n<pre class=\"line before\"><span class=\"ws\">                        </span>):</pre>\n<pre class=\"line before\"><span class=\"ws\">                            </span>evt_handled = True</pre>\n<pre class=\"line before\"><span class=\"ws\">                            </span>break</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>if not evt_handled:</pre>\n<pre class=\"line current\"><span class=\"ws\">                    </span>self.dialect.do_execute(\n<span class=\"ws\">                    </span>^</pre>\n<pre class=\"line after\"><span class=\"ws\">                        </span>cursor, str_statement, effective_parameters, context</pre>\n<pre class=\"line after\"><span class=\"ws\">                    </span>)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>if self._has_events or self.engine._has_events:</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>self.dispatch.after_cursor_execute(</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671540608752\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/default.py\"</cite>,\n      line <em class=\"line\">747</em>,\n      in <code class=\"function\">do_execute</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>def do_executemany(self, cursor, statement, parameters, context=None):</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>cursor.executemany(statement, parameters)</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>def do_execute(self, cursor, statement, parameters, context=None):</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>cursor.execute(statement, parameters)\n<span class=\"ws\">        </span>^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def do_execute_no_params(self, cursor, statement, context=None):</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>cursor.execute(statement)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def is_disconnect(self, e, connection, cursor):</pre></div>\n</div>\n\n<li><div class=\"exc-divider\">The above exception was the direct cause of the following exception:</div>\n<li><div class=\"frame\" id=\"frame-139671545249024\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">2548</em>,\n      in <code class=\"function\">__call__</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">    </span>def __call__(self, environ: dict, start_response: t.Callable) -&gt; t.Any:</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>&#34;&#34;&#34;The WSGI server calls the Flask application object as the</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>WSGI application. This calls :meth:`wsgi_app`, which can be</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>wrapped to apply middleware.</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>&#34;&#34;&#34;</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>return self.wsgi_app(environ, start_response)\n<span class=\"ws\">        </span>       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545248736\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">2528</em>,\n      in <code class=\"function\">wsgi_app</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>ctx.push()</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>response = self.full_dispatch_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>except Exception as e:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>error = e</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>response = self.handle_exception(e)\n<span class=\"ws\">                </span>           ^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>except:  # noqa: B001</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>error = sys.exc_info()[1]</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>raise</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>return response(environ, start_response)</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>finally:</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545248448\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">2525</em>,\n      in <code class=\"function\">wsgi_app</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">        </span>ctx = self.request_context(environ)</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>error: t.Optional[BaseException] = None</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>ctx.push()</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>response = self.full_dispatch_request()\n<span class=\"ws\">                </span>           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>except Exception as e:</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>error = e</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>response = self.handle_exception(e)</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>except:  # noqa: B001</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>error = sys.exc_info()[1]</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545248304\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">1822</em>,\n      in <code class=\"function\">full_dispatch_request</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>request_started.send(self)</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>rv = self.preprocess_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>if rv is None:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>rv = self.dispatch_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>except Exception as e:</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>rv = self.handle_user_exception(e)\n<span class=\"ws\">            </span>     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return self.finalize_request(rv)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def finalize_request(</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>self,</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>rv: t.Union[ft.ResponseReturnValue, HTTPException],</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545235632\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">1820</em>,\n      in <code class=\"function\">full_dispatch_request</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>request_started.send(self)</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>rv = self.preprocess_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>if rv is None:</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>rv = self.dispatch_request()\n<span class=\"ws\">                </span>     ^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>except Exception as e:</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>rv = self.handle_user_exception(e)</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return self.finalize_request(rv)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def finalize_request(</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545235344\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">1796</em>,\n      in <code class=\"function\">dispatch_request</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>and req.method == &#34;OPTIONS&#34;</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>):</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>return self.make_default_options_response()</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span># otherwise dispatch to the handler for that endpoint</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>view_args: t.Dict[str, t.Any] = req.view_args  # type: ignore[assignment]</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n<span class=\"ws\">        </span>       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def full_dispatch_request(self) -&gt; Response:</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>&#34;&#34;&#34;Dispatches the request and on top of that performs request</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>pre and postprocessing as well as HTTP exception catching and</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>error handling.</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545235056\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/connexion/decorators/decorator.py\"</cite>,\n      line <em class=\"line\">68</em>,\n      in <code class=\"function\">wrapper</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>else:  # pragma: no cover</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>@functools.wraps(function)</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>def wrapper(*args, **kwargs):</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>request = self.api.get_request(*args, **kwargs)</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>response = function(request)\n<span class=\"ws\">                </span>           ^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>return self.api.get_response(response, self.mimetype, request)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return wrapper</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545234768\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/connexion/decorators/uri_parsing.py\"</cite>,\n      line <em class=\"line\">149</em>,\n      in <code class=\"function\">wrapper</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>form = coerce_dict(request.form)</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>request.query = self.resolve_query(query)</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>request.path_params = self.resolve_path(path_params)</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>request.form = self.resolve_form(form)</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>response = function(request)\n<span class=\"ws\">            </span>           ^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>return response</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return wrapper</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545233472\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/connexion/decorators/validation.py\"</cite>,\n      line <em class=\"line\">399</em>,\n      in <code class=\"function\">wrapper</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>for param in self.parameters.get(&#39;formData&#39;, []):</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>error = self.validate_formdata_parameter(param[&#34;name&#34;], param, request)</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>if error:</pre>\n<pre class=\"line before\"><span class=\"ws\">                    </span>raise BadRequestProblem(detail=error)</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>return function(request)\n<span class=\"ws\">            </span>       ^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return wrapper</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545234480\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/connexion/decorators/parameter.py\"</cite>,\n      line <em class=\"line\">120</em>,\n      in <code class=\"function\">wrapper</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">        </span># attempt to provide the request context to the function</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>if pass_context_arg_name and (has_kwargs or pass_context_arg_name in arguments):</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>kwargs[pass_context_arg_name] = request.context</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>return function(**kwargs)\n<span class=\"ws\">        </span>       ^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>return wrapper</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545234192\">\n  <h4>File <cite class=\"filename\">\"/vampi/api_views/users.py\"</cite>,\n      line <em class=\"line\">46</em>,\n      in <code class=\"function\">get_by_username</code></h4>\n  <div class=\"source \"><pre class=\"line before\"><span class=\"ws\">        </span>}</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>return Response(json.dumps(responseObject), 200, mimetype=&#34;application/json&#34;)</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\"></span>def get_by_username(username):</pre>\n<pre class=\"line current\"><span class=\"ws\">    </span>if User.get_user(username):\n<span class=\"ws\">    </span>   ^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return Response(str(User.get_user(username)), 200, mimetype=&#34;application/json&#34;)</pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>else:</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return Response(error_message_helper(&#34;User not found&#34;), 404, mimetype=&#34;application/json&#34;)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545235776\">\n  <h4>File <cite class=\"filename\">\"/vampi/models/user_model.py\"</cite>,\n      line <em class=\"line\">73</em>,\n      in <code class=\"function\">get_user</code></h4>\n  <div class=\"source \"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>@staticmethod</pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>def get_user(username):</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>if vuln:  # SQLi Injection</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>user_query = f&#34;SELECT * FROM users WHERE username = &#39;{username}&#39;&#34;</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>query = db.session.execute(text(user_query))\n<span class=\"ws\">            </span>        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>ret = query.fetchone()</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>if ret:</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>fin_query = &#39;{&#34;username&#34;: &#34;%s&#34;, &#34;email&#34;: &#34;%s&#34;}&#39; % (ret[1], ret[3])</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>else:</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>fin_query = None</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545235488\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/scoping.py\"</cite>,\n      line <em class=\"line\">709</em>,\n      in <code class=\"function\">execute</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>&#34;&#34;&#34;  # noqa: E501</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>return self._proxied.execute(\n<span class=\"ws\">        </span>       </pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>statement,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>params=params,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>execution_options=execution_options,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>bind_arguments=bind_arguments,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>_parent_execute_state=_parent_execute_state,</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545235200\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/session.py\"</cite>,\n      line <em class=\"line\">2229</em>,\n      in <code class=\"function\">execute</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>:return: a :class:`_engine.Result` object.</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>&#34;&#34;&#34;</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>return self._execute_internal(\n<span class=\"ws\">        </span>       </pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>statement,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>params,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>execution_options=execution_options,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>bind_arguments=bind_arguments,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>_parent_execute_state=_parent_execute_state,</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545234912\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/session.py\"</cite>,\n      line <em class=\"line\">2133</em>,\n      in <code class=\"function\">_execute_internal</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">                </span>execution_options,</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>bind_arguments,</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>conn,</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>)</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>else:</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>result = conn.execute(\n<span class=\"ws\">            </span>         </pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>statement, params or {}, execution_options=execution_options</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>if _scalar_result:</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>return result.scalar()</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545233760\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\"</cite>,\n      line <em class=\"line\">1414</em>,\n      in <code class=\"function\">execute</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">        </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>meth = statement._execute_on_connection</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>except AttributeError as err:</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>raise exc.ObjectNotExecutableError(statement) from err</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>else:</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>return meth(\n<span class=\"ws\">            </span>       </pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>self,</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>distilled_parameters,</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>execution_options or NO_OPTIONS,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545233616\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/sql/elements.py\"</cite>,\n      line <em class=\"line\">489</em>,\n      in <code class=\"function\">_execute_on_connection</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">        </span>execution_options: CoreExecuteOptionsParameter,</pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>) -&gt; Result[Any]:</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>if self.supports_execution:</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>if TYPE_CHECKING:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>assert isinstance(self, Executable)</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>return connection._execute_clauseelement(\n<span class=\"ws\">            </span>       </pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>self, distilled_params, execution_options</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>)</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>else:</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>raise exc.ObjectNotExecutableError(self)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545234624\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\"</cite>,\n      line <em class=\"line\">1638</em>,\n      in <code class=\"function\">_execute_clauseelement</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>column_keys=keys,</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>for_executemany=for_executemany,</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>schema_translate_map=schema_translate_map,</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>linting=self.dialect.compiler_linting | compiler.WARN_LINTING,</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>)</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>ret = self._execute_context(\n<span class=\"ws\">        </span>      </pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>dialect,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>dialect.execution_ctx_cls._init_compiled,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>compiled_sql,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>distilled_parameters,</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>execution_options,</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545234336\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\"</cite>,\n      line <em class=\"line\">1842</em>,\n      in <code class=\"function\">_execute_context</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>return self._exec_insertmany_context(</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>dialect,</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>context,</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>)</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>else:</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>return self._exec_single_context(\n<span class=\"ws\">            </span>       </pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>dialect, context, statement, parameters</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def _exec_single_context(</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>self,</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545234048\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\"</cite>,\n      line <em class=\"line\">1983</em>,\n      in <code class=\"function\">_exec_single_context</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>context.post_exec()</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>result = context._setup_result_proxy()</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>except BaseException as e:</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>self._handle_dbapi_exception(\n<span class=\"ws\">            </span>^</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>e, str_statement, effective_parameters, cursor, context</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return result</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671545233904\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\"</cite>,\n      line <em class=\"line\">2325</em>,\n      in <code class=\"function\">_handle_dbapi_exception</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>if newraise:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>raise newraise.with_traceback(exc_info[2]) from e</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>elif should_wrap:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>assert sqlalchemy_exception is not None</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n<span class=\"ws\">                </span>^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>else:</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>assert exc_info[1] is not None</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>raise exc_info[1].with_traceback(exc_info[2])</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>finally:</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>del self._reentrant_error</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671540606592\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\"</cite>,\n      line <em class=\"line\">1964</em>,\n      in <code class=\"function\">_exec_single_context</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">                            </span>context,</pre>\n<pre class=\"line before\"><span class=\"ws\">                        </span>):</pre>\n<pre class=\"line before\"><span class=\"ws\">                            </span>evt_handled = True</pre>\n<pre class=\"line before\"><span class=\"ws\">                            </span>break</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>if not evt_handled:</pre>\n<pre class=\"line current\"><span class=\"ws\">                    </span>self.dialect.do_execute(\n<span class=\"ws\">                    </span>^</pre>\n<pre class=\"line after\"><span class=\"ws\">                        </span>cursor, str_statement, effective_parameters, context</pre>\n<pre class=\"line after\"><span class=\"ws\">                    </span>)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>if self._has_events or self.engine._has_events:</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>self.dispatch.after_cursor_execute(</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-139671540612928\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/default.py\"</cite>,\n      line <em class=\"line\">747</em>,\n      in <code class=\"function\">do_execute</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>def do_executemany(self, cursor, statement, parameters, context=None):</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>cursor.executemany(statement, parameters)</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>def do_execute(self, cursor, statement, parameters, context=None):</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>cursor.execute(statement, parameters)\n<span class=\"ws\">        </span>^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def do_execute_no_params(self, cursor, statement, context=None):</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>cursor.execute(statement)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def is_disconnect(self, e, connection, cursor):</pre></div>\n</div>\n</ul>\n  <blockquote>sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) unrecognized token: &#34;&#39;&#39;&#39;&#34;\n[SQL: SELECT * FROM users WHERE username = &#39;&#39;&#39;]\n(Background on this error at: https://sqlalche.me/e/20/e3q8)\n</blockquote>\n</div>\n\n<div class=\"plain\">\n    <p>\n      This is the Copy/Paste friendly version of the traceback.\n    </p>\n    <textarea cols=\"50\" rows=\"10\" name=\"code\" readonly>Traceback (most recent call last):\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py&#34;, line 1964, in _exec_single_context\n    self.dialect.do_execute(\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/default.py&#34;, line 747, in do_execute\n    cursor.execute(statement, parameters)\nsqlite3.OperationalError: unrecognized token: &#34;&#39;&#39;&#39;&#34;\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File &#34;/usr/local/lib/python3.11/site-packages/flask/app.py&#34;, line 2548, in __call__\n    return self.wsgi_app(environ, start_response)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/flask/app.py&#34;, line 2528, in wsgi_app\n    response = self.handle_exception(e)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/flask/app.py&#34;, line 2525, in wsgi_app\n    response = self.full_dispatch_request()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/flask/app.py&#34;, line 1822, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/flask/app.py&#34;, line 1820, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/flask/app.py&#34;, line 1796, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/connexion/decorators/decorator.py&#34;, line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/connexion/decorators/uri_parsing.py&#34;, line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/connexion/decorators/validation.py&#34;, line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/connexion/decorators/parameter.py&#34;, line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File &#34;/vampi/api_views/users.py&#34;, line 46, in get_by_username\n    if User.get_user(username):\n       ^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/vampi/models/user_model.py&#34;, line 73, in get_user\n    query = db.session.execute(text(user_query))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/scoping.py&#34;, line 709, in execute\n    return self._proxied.execute(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/session.py&#34;, line 2229, in execute\n    return self._execute_internal(\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/session.py&#34;, line 2133, in _execute_internal\n    result = conn.execute(\n             ^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py&#34;, line 1414, in execute\n    return meth(\n           ^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/sql/elements.py&#34;, line 489, in _execute_on_connection\n    return connection._execute_clauseelement(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py&#34;, line 1638, in _execute_clauseelement\n    ret = self._execute_context(\n          ^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py&#34;, line 1842, in _execute_context\n    return self._exec_single_context(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py&#34;, line 1983, in _exec_single_context\n    self._handle_dbapi_exception(\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py&#34;, line 2325, in _handle_dbapi_exception\n    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py&#34;, line 1964, in _exec_single_context\n    self.dialect.do_execute(\n  File &#34;/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/default.py&#34;, line 747, in do_execute\n    cursor.execute(statement, parameters)\nsqlalchemy.exc.OperationalError: (sqlite3.OperationalError) unrecognized token: &#34;&#39;&#39;&#39;&#34;\n[SQL: SELECT * FROM users WHERE username = &#39;&#39;&#39;]\n(Background on this error at: https://sqlalche.me/e/20/e3q8)\n</textarea>\n</div>\n<div class=\"explanation\">\n  The debugger caught an exception in your WSGI application.  You can now\n  look at the traceback which led to the error.  <span class=\"nojavascript\">\n  If you enable JavaScript you can also use additional features such as code\n  execution (if the evalex feature is enabled), automatic pasting of the\n  exceptions and much more.</span>\n</div>\n      <div class=\"footer\">\n        Brought to you by <strong class=\"arthur\">DON'T PANIC</strong>, your\n        friendly Werkzeug powered traceback interpreter.\n      </div>\n    </div>\n\n    <div class=\"pin-prompt\">\n      <div class=\"inner\">\n        <h3>Console Locked</h3>\n        <p>\n          The console is locked and needs to be unlocked by entering the PIN.\n          You can find the PIN printed out on the standard output of your\n          shell that runs the server.\n        <form>\n          <p>PIN:\n            <input type=text name=pin size=14>\n            <input type=submit name=btn value=\"Confirm Pin\">\n        </form>\n      </div>\n    </div>\n  </body>\n</html>\n\n<!--\n\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\", line 1964, in _exec_single_context\n    self.dialect.do_execute(\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/default.py\", line 747, in do_execute\n    cursor.execute(statement, parameters)\nsqlite3.OperationalError: unrecognized token: \"'''\"\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.11/site-packages/flask/app.py\", line 2548, in __call__\n    return self.wsgi_app(environ, start_response)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/flask/app.py\", line 2528, in wsgi_app\n    response = self.handle_exception(e)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/flask/app.py\", line 2525, in wsgi_app\n    response = self.full_dispatch_request()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/flask/app.py\", line 1822, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/flask/app.py\", line 1820, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/flask/app.py\", line 1796, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/connexion/decorators/decorator.py\", line 68, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/connexion/decorators/uri_parsing.py\", line 149, in wrapper\n    response = function(request)\n               ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/connexion/decorators/validation.py\", line 399, in wrapper\n    return function(request)\n           ^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/connexion/decorators/parameter.py\", line 120, in wrapper\n    return function(**kwargs)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/vampi/api_views/users.py\", line 46, in get_by_username\n    if User.get_user(username):\n       ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vampi/models/user_model.py\", line 73, in get_user\n    query = db.session.execute(text(user_query))\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/scoping.py\", line 709, in execute\n    return self._proxied.execute(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/session.py\", line 2229, in execute\n    return self._execute_internal(\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/orm/session.py\", line 2133, in _execute_internal\n    result = conn.execute(\n             ^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\", line 1414, in execute\n    return meth(\n           ^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/sql/elements.py\", line 489, in _execute_on_connection\n    return connection._execute_clauseelement(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\", line 1638, in _execute_clauseelement\n    ret = self._execute_context(\n          ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\", line 1842, in _execute_context\n    return self._exec_single_context(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\", line 1983, in _exec_single_context\n    self._handle_dbapi_exception(\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\", line 2325, in _handle_dbapi_exception\n    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/base.py\", line 1964, in _exec_single_context\n    self.dialect.do_execute(\n  File \"/usr/local/lib/python3.11/site-packages/sqlalchemy/engine/default.py\", line 747, in do_execute\n    cursor.execute(statement, parameters)\nsqlalchemy.exc.OperationalError: (sqlite3.OperationalError) unrecognized token: \"'''\"\n[SQL: SELECT * FROM users WHERE username = ''']\n(Background on this error at: https://sqlalche.me/e/20/e3q8)\n\n\n-->\n"
+      }
+    },
+    {
+      "key": "sha256:fbab72fd72b7ce15a95ddbc0c451176c4cc916422b641b5f2082e380eba2ec83",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/users/v1/%3Cscript%3EapiguardXSS%3C/script%3E",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/problem+json",
+          "content-length": "205",
+          "connection": "close"
+        },
+        "body": "{\"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\", \"status\": 404, \"title\": \"Not Found\", \"type\": \"about:blank\"}"
+      }
+    },
+    {
+      "key": "sha256:ba9fcf948034bab562dd022fcbdb2db9d697fe352026348e4f64d86836147cdf",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/users/v1/%22%3E%3Csvg%20onload=alert(1)%3E",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/json",
+          "content-length": "48",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"User not found\"}"
+      }
+    },
+    {
+      "key": "sha256:7840d67c7cb4932b6a70402d946d385939b74586d870ca52614d6b5e3db44580",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/users/v1/%3CapiguardXSSMARKER%3E",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/json",
+          "content-length": "48",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"User not found\"}"
+      }
+    },
+    {
+      "key": "sha256:ffdef38894a9f14880b5696c33777f077a3daa36de3cf26beee2007e6333b338",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/users/v1/%3Cimg%20src=x%20onerror=alert(1)%3E",
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/json",
+          "content-length": "48",
+          "connection": "close"
+        },
+        "body": "{\"status\": \"fail\", \"message\": \"User not found\"}"
+      }
+    },
+    {
+      "key": "sha256:06d638dea5e18ba17e7f9c643edef7c56e67f755bd3b8b5d4283c09a0bf7e2e3",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:5000/users/v1/name1",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/json",
+          "content-length": "48",
+          "connection": "close"
+        },
+        "body": "{\"username\": \"name1\", \"email\": \"[REDACTED]\"}"
+      }
+    },
+    {
+      "key": "sha256:bfe086ac179bd6b2597dbaebfe31f9d231793a27ab832954ca232f5776ec0159",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:5000/users/v1/name1",
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/problem+json",
+          "content-length": "119",
+          "connection": "close"
+        },
+        "body": "{\"detail\": \"No authorization token [REDACTED]\", \"status\": 401, \"title\": \"Unauthorized\", \"type\": \"about:blank\"}"
+      }
+    },
+    {
+      "key": "sha256:e6d10a1eae39bf42db81b9fdd6e03925052f01bbdb1ab33db68b1cbaa97d4b5d",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:5000/users/v1/name1/email",
+        "body": "{\"email\": \"[REDACTED]\"}"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/problem+json",
+          "content-length": "119",
+          "connection": "close"
+        },
+        "body": "{\"detail\": \"No authorization token [REDACTED]\", \"status\": 401, \"title\": \"Unauthorized\", \"type\": \"about:blank\"}"
+      }
+    },
+    {
+      "key": "sha256:8246ab1d6ed995935c7f73a7d22ffefe1e88e1dda0abed83998779a840471cff",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:5000/users/v1/name1/password",
+        "body": "{\"password\": \"[REDACTED]\"}"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Werkzeug/2.2.3 Python/3.11.15",
+          "date": "Sun, 13 Sep 2026 19:50:23 GMT",
+          "content-type": "application/problem+json",
+          "content-length": "119",
+          "connection": "close"
+        },
+        "body": "{\"detail\": \"No authorization token [REDACTED]\", \"status\": 401, \"title\": \"Unauthorized\", \"type\": \"about:blank\"}"
+      }
+    }
+  ]
+}

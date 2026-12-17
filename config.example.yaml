@@ -1,0 +1,74 @@
+# Doppel configuration example.
+# Copy to config.yaml and edit. config.yaml is gitignored (it holds credentials).
+# Values here are placeholders; scan-tuning values are calibrated later (see BRAIN.md D22-D24).
+
+# --- LLM (one model, two temperatures — BRAIN.md Section 3) ---
+model: qwen3:8b
+seed: 42                     # pinned for reproducibility (invariant 3)
+temperature_payload: 0.8    # payload generation
+temperature_oracle: 0.0     # response oracle (deterministic)
+ollama_host: "http://127.0.0.1:11434"
+ollama_timeout_s: 120.0
+
+# --- Scope guard (invariant 7 — mandatory, never bypassed) ---
+# No request leaves the tool unless the target host is in this allowlist.
+# Non-localhost targets additionally require the --confirm-authorized CLI flag.
+# Optional allowed_ports restricts outbound ports (empty = any valid port).
+scope:
+  allowlist:
+    - localhost
+    - 127.0.0.1
+    - "::1"
+  allowed_ports: []
+  allowed_schemes:
+    - http
+    - https
+
+# --- HTTP engine (async, shared client — invariant 8) ---
+http:
+  timeout_s: 15
+  max_concurrency: 10
+  rate_limit_per_s: 20
+  retries: 2
+
+# --- Privacy & redaction (enabled by default; raw evidence is opt-in) ---
+privacy:
+  redact_by_default: true
+  raw_evidence: false
+  redact_emails: true
+  personal_data_fields:
+    - email
+    - phone
+    - phone_number
+    - mobile
+    - ssn
+    - national_id
+    - address
+    - dob
+    - full_name
+    - first_name
+    - last_name
+  personal_data_patterns: []
+  custom_redact_values: []
+
+# --- Identity: two users, for BOLA/BFLA cross-access testing ---
+# Placeholder passwords for example only. Set disposable lab passwords in config.yaml or via DOPPEL_USERS__* env vars.
+users:
+  userA:
+    username: apiguard_a
+    password: changeme-local-lab-only
+    email: a@apiguard.test
+  userB:
+    username: apiguard_b
+    password: changeme-local-lab-only
+    email: b@apiguard.test
+
+# --- Confidence signal weights (scoring/confidence.py — BRAIN.md Section 5) ---
+# Confidence is a deterministic heuristic score computed from these signals,
+# never a calibrated probability or asked of the model (invariant 5).
+confidence_weights:
+  id_echo: 0.30
+  field_overlap: 0.20
+  body_divergence: 0.20
+  status_match: 0.10
+  oracle_verdict: 0.20
