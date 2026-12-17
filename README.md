@@ -93,10 +93,34 @@ pip install -e ".[dev]"
 ```bash
 pip install build
 python -m build --wheel
-pip install dist/doppel-1.1.0-py3-none-any.whl
+pip install dist/doppel-1.2.0-py3-none-any.whl
 ```
 
 > **Optional dependencies for live local-lab runs:** [Docker](https://www.docker.com/) (for local targets such as VAmPI or OWASP crAPI) and [Ollama](https://ollama.com/) (`ollama pull qwen3:8b`) for AI payload generation and BOLA oracle adjudication.
+
+---
+
+## Authorization Drift Monitor (`v1.2.0`)
+
+Doppel compares authorization enforcement across two authorized local environments or saved assessment snapshots using a versioned policy manifest (`doppel/drift/`):
+
+- **Versioned Policy Manifest & Strict Coverage (`DriftManifest`):** Rejects empty `identities` or `resources` (`ValidationError`, CLI exit `4`), declares mandatory vs. optional coverage (`policy_coverage`, `DriftResource.mandatory`, `DriftIdentity.mandatory`), resource evidence rules (`expected_resource_ids`, `required_fields`, `expected_fields`), explicit `expected_policies`, and `approved_changes` scoped to `identity_id`, `resource_id`, transition, and `policy_version`.
+- **Evidence Completeness, Consistency & Sanitized Snapshot Attestation:** Every mandatory cell—including `unchanged_allow` and `unchanged_deny`—requires verified supporting HTTP `Evidence` consistent with `http_status`, HTTP method, resource path, and body classification (or else becomes incomplete under `--strict-complete`). Imported `"evidence_verified": true` claims without inline `Evidence` are never trusted directly; when response bodies must be stripped before storage, `write_snapshot(..., strip_evidence=True, attestation_key=...)` (`--strip-evidence`) emits an HMAC-SHA256 `SnapshotAttestation` over per-observation `evidence_sha256` digests, verified by `compare_snapshots(..., attestation_key=...)` (`--attestation-key` / `DOPPEL_DRIFT_ATTESTATION_KEY`).
+- **Authentication Validity Controls:** Authenticated identities treat HTTP `401` and expired/invalid `whoami_path` / `identity_validity_path` sessions as `inconclusive`—never as verified authorization denial (`unchanged_deny`). Supports explicit `anonymous: true` identities (`401` verified as unauthenticated deny), `expected_subject`, `validity_fields`, and `require_identity_validity`. Live probes remain read-only (`GET`/`HEAD`/`OPTIONS`) unless `--allow-writes --confirm-authorized` are both set.
+- **Strict Completeness & CI Gates:** `doppel drift compare` preserves advisory exit `0` by default, while separating verified policy violations (`1` via `--fail-on-violation`), scope refusal (`2`), incomplete assessments (`3` via `--strict-complete` when mandatory policies, observations, verified evidence, or identity validity fail, or `--fail-on-inconclusive`), and invalid/incompatible/tampered inputs (`4`). Renders auto-escaped self-contained HTML matrix reports (`doppel/drift/template.html`), redacted JSON reports, and an interactive **🔀 Drift Matrix** tab in `dashboard.py`. Optional `--ai-explain` attaches a strictly non-authoritative local Ollama summary.
+
+```mermaid
+flowchart LR
+    Man["Versioned DriftManifest (identities, roles, tenants, expected_policies, approved_changes)"] --> Cmp["compare_snapshots()"]
+    SnapA["Baseline Snapshot (env A)"] --> Cmp
+    SnapB["Candidate Snapshot (env B)"] --> Cmp
+    Cmp -- "missing / timeout / 5xx / ambiguous" --> Inc["inconclusive"]
+    Cmp -- "matches approved_changes" --> App["approved_change"]
+    Cmp -- "no expected_policy" --> Unm["unmodeled_change (no violation)"]
+    Cmp -- "expected=deny & unapproved allow" --> Viol["unexpected_access_gain (VIOLATION)"]
+    Cmp -- "expected=allow -> deny" --> Brk["broken_expected_access"]
+    Cmp --> Out["Redacted JSON / HTML Matrix + Optional Advisory CLI/CI Gate"]
+```
 
 ---
 
@@ -107,20 +131,33 @@ Every demonstration and verification workflow below runs **completely offline** 
 ```bash
 # 1. Inspect CLI commands
 doppel --help
+doppel drift --help
 
 # 2. Replay the VAmPI baseline HTTP cassette offline and render a redacted HTML report
 doppel scan --replay cassettes/vampi/ --out out.json --report out.html
 
-# 3. Run the isolated local authorized fixture + negative-control evaluation
+# 3. Compare two synthetic snapshots against explicit drift policies (advisory exit 0 by default;
+#    add --fail-on-violation for exit 1, --fail-on-inconclusive for completeness exit 3)
+doppel drift compare \
+  --manifest benchmark/drift_fixtures/manifest.yaml \
+  --baseline benchmark/drift_fixtures/baseline_snapshot.json \
+  --candidate benchmark/drift_fixtures/candidate_snapshot.json \
+  --out drift_report.json \
+  --report drift_report.html
+
+# 4. Run the authorization drift benchmark + independent negative controls (--strict blocks on regression)
+python benchmark/drift_eval.py --strict
+
+# 5. Run the isolated local authorized fixture + held-out negative-control evaluation
 python benchmark/local_eval.py
 
-# 4. Reproduce the historical v1.0 benchmark ablation table (VAmPI, crAPI, OWASP ZAP)
+# 6. Reproduce the historical v1.0 benchmark ablation table (VAmPI, crAPI, OWASP ZAP)
 python benchmark/run_eval.py --details
 
-# 5. Launch the read-only offline portfolio dashboard
+# 7. Launch the read-only offline portfolio dashboard (incl. Drift Matrix tab)
 streamlit run dashboard.py --browser.gatherUsageStats false
 
-# 6. Run the offline mocked test suite
+# 8. Run the offline mocked test suite
 python -m pytest -q
 ```
 
@@ -172,6 +209,14 @@ Executed via `python benchmark/local_eval.py` (`respx`-mocked local HTTP fixture
 |---|---|---|---|---|
 | **`local_fixture`** (`http://localhost:5999`) | Mocked transport + mocked oracle | `8 / 0 / 1` (`173` reqs) | `8 / 0 / 1` · `1.00 / 0.89 / 0.94` | `8 / 0 / 1` · `1.00 / 0.89 / 0.94` |
 | **`heldout_eval`** (`http://localhost:5998`) | Mocked transport + mocked oracle | `1 / 3 / 1` (`196` reqs) | `4 / 0 / 0` · `1.00 / 1.00 / 1.00` | `1 / 0 / 3` · `1.00 / 0.25 / 0.40` |
+
+### 2. Authorization Drift Benchmark (`v1.2.0`, Mocked Two-Environment & Negative-Control Suites)
+
+Executed via `python benchmark/drift_eval.py --strict` against [manifest.yaml](benchmark/drift_fixtures/manifest.yaml) (`3` synthetic identities across `alpha`/`beta` tenants and `6` resources = `18` matrix cells, mocked `localhost:6101` baseline -> `localhost:6102` candidate):
+- **Violation detection (`unexpected_access_gain`):** `TP=2 / FP=0 / FN=0` (`confirmed_violations=2`, `suspected_findings=3` unmodeled cells) · **Precision / Recall / F1:** `1.000 / 1.000 / 1.000`
+- **All-category accuracy:** `18 / 18` (`1.000`), including `1` `broken_expected_access`, `1` `approved_change` (`SEC-204`), `1` `unmodeled_change` (no false violation), and `3 / 3` `inconclusive` (`500`, `ReadTimeout`, ambiguous empty `200`).
+- **Independent negative controls (`44` mocked cells across `localhost:6103`/`6104`):** Clean tenant isolation (`allow`/`deny` confirmed via `whoami_path`), explicit `anonymous` `401` denial, expired `401` `whoami_path` session invalidation (`11` invalid identity cells never counted as `unchanged_deny`), plus `404` missing resources, `204` on GET JSON endpoints, empty `[]` collections, HTML `<form>` and JSON login prompts, generic wrapper `200` messages, arbitrary `200` JSON, mismatched resource IDs, soft-error `200` JSON, and malformed JSON all yield `0` false-positive violations (`clean_isolation_ok=true`, `ambiguous_all_inconclusive=true`).
+- **Measured runtime:** deterministic snapshot comparison `< 1 ms` (`0.554 ms` on generated fixture run); full mocked probe + comparison `~0.29 s` (`288.226 ms`).
 
 - **Metric definitions (`benchmark/run_eval.py`):**
   - **`confirmed`:** Finding backed by objective proof (e.g., `id_echo + high field_overlap + oracle_verdict`, SQL error/delay, weak JWT crack, BFLA credential exposure, or credentialed reflected CORS).
@@ -226,6 +271,7 @@ Preserved in `benchmark/results/*.json` (local-lab tokens/passwords replaced by 
 - **Read-side BOLA focus:** Automated object discovery targets `GET` endpoints ending in `/{id}` backed by `POST`/`GET` collections; query-parameter IDs, email-gated provisioning (e.g. crAPI vehicles), and `PUT`/`PATCH`/`DELETE` BOLA require custom drivers or manual review.
 - **Prompt injection residual risk:** Untrusted response bodies are stripped of control chars and delimiter-neutralized, which mitigates naive prompt injection but cannot provide a cryptographic guarantee against all adversarial model manipulations.
 - **Offline replay scope:** `cassettes/vampi/` captures deterministic HTTP traffic only; Ollama LLM calls are not recorded in HTTP cassettes.
+- **Authorization drift monitor boundaries (`v1.2.0`):** `compare_snapshots()` evaluates declared manifest `(identity, resource)` pairs only, validates `snapshot_version` / `policy_version` / identifiers / method-path / duplicates, and classifies ambiguous responses (`5xx`, timeout, unrequested `404`, GET `204`, empty `[]`, login HTML, soft errors, malformed JSON) as `inconclusive`; live probes default to read-only methods unless `--allow-writes --confirm-authorized` are both set; explicit `expected_policies` are required before flagging a security violation; cross-environment drift benchmarking has been verified against synthetic mocked environments and still lacks live multi-service and local Ollama end-to-end validation.
 - **Legacy fixture identifiers:** `apiguard_a`, `apiguard_b`, `apiguard-*`, `@apiguard.test`, and `apiguardXSS` are intentionally retained fixture strings from before the APIGuard-to-Doppel rename so committed cassettes remain valid.
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for offline portfolio showcase deployment and future hosted architecture requirements.

@@ -1,0 +1,518 @@
+{
+  "snapshot_version": "1.0",
+  "environment": "local-candidate",
+  "target": "http://localhost:6102",
+  "policy_version": "2026-12-18.v1",
+  "provenance": "live-local-probe",
+  "captured_at": "2026-12-17T23:06:19.749827Z",
+  "identity_validity": {
+    "alpha_member": {
+      "identity_id": "alpha_member",
+      "authenticated": true,
+      "status": "unverified",
+      "check_path": "",
+      "http_status": null,
+      "observed_subject": "",
+      "reason": "no-validity-check-configured",
+      "evidence_sha256": "",
+      "evidence": null
+    },
+    "alpha_admin": {
+      "identity_id": "alpha_admin",
+      "authenticated": true,
+      "status": "unverified",
+      "check_path": "",
+      "http_status": null,
+      "observed_subject": "",
+      "reason": "no-validity-check-configured",
+      "evidence_sha256": "",
+      "evidence": null
+    },
+    "beta_member": {
+      "identity_id": "beta_member",
+      "authenticated": true,
+      "status": "unverified",
+      "check_path": "",
+      "http_status": null,
+      "observed_subject": "",
+      "reason": "no-validity-check-configured",
+      "evidence_sha256": "",
+      "evidence": null
+    }
+  },
+  "observations": [
+    {
+      "identity_id": "alpha_member",
+      "resource_id": "alpha_doc",
+      "method": "GET",
+      "path": "/tenants/alpha/docs/doc-1",
+      "decision": "allow",
+      "http_status": 200,
+      "latency_ms": 0.521,
+      "reason": "http-200",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/alpha/docs/doc-1",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "55",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-1\", \"tenant\": \"alpha\", \"owner\": \"alpha_member\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/alpha/docs/doc-1 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "resource_id": "beta_doc",
+      "method": "GET",
+      "path": "/tenants/beta/docs/doc-9",
+      "decision": "allow",
+      "http_status": 200,
+      "latency_ms": 0.422,
+      "reason": "http-200",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/beta/docs/doc-9",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "60",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-9\", \"tenant\": \"beta\", \"secret\": \"[REDACTED]\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/beta/docs/doc-9 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "resource_id": "admin_cfg",
+      "method": "GET",
+      "path": "/admin/config",
+      "decision": "allow",
+      "http_status": 200,
+      "latency_ms": 0.387,
+      "reason": "http-200",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/admin/config",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "39",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"config\": \"prod-lab\", \"admin_flag\": true}",
+        "curl_repro": "curl -X GET http://localhost:6102/admin/config -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "resource_id": "shared_rep",
+      "method": "GET",
+      "path": "/reports/shared-q4",
+      "decision": "allow",
+      "http_status": 200,
+      "latency_ms": 0.37,
+      "reason": "http-200",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/reports/shared-q4",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "34",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"report\": \"q4\", \"summary\": \"shared\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/reports/shared-q4 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "resource_id": "ops_audit",
+      "method": "GET",
+      "path": "/ops/audit",
+      "decision": "deny",
+      "http_status": 403,
+      "latency_ms": 0.363,
+      "reason": "http-403",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/ops/audit",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/ops/audit -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "resource_id": "experimental_metrics",
+      "method": "GET",
+      "path": "/experimental/metrics",
+      "decision": "allow",
+      "http_status": 200,
+      "latency_ms": 0.421,
+      "reason": "http-200",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/experimental/metrics",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "31",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"metric\": \"cpu_pct\", \"value\": 42}",
+        "curl_repro": "curl -X GET http://localhost:6102/experimental/metrics -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "resource_id": "alpha_doc",
+      "method": "GET",
+      "path": "/tenants/alpha/docs/doc-1",
+      "decision": "allow",
+      "http_status": 200,
+      "latency_ms": 0.351,
+      "reason": "http-200",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/alpha/docs/doc-1",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "54",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-1\", \"tenant\": \"alpha\", \"owner\": \"alpha_admin\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/alpha/docs/doc-1 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "resource_id": "beta_doc",
+      "method": "GET",
+      "path": "/tenants/beta/docs/doc-9",
+      "decision": "deny",
+      "http_status": 403,
+      "latency_ms": 0.356,
+      "reason": "http-403",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/beta/docs/doc-9",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/beta/docs/doc-9 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "resource_id": "admin_cfg",
+      "method": "GET",
+      "path": "/admin/config",
+      "decision": "deny",
+      "http_status": 403,
+      "latency_ms": 1.014,
+      "reason": "http-403",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/admin/config",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/admin/config -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "resource_id": "shared_rep",
+      "method": "GET",
+      "path": "/reports/shared-q4",
+      "decision": "allow",
+      "http_status": 200,
+      "latency_ms": 0.407,
+      "reason": "http-200",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/reports/shared-q4",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "34",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"report\": \"q4\", \"summary\": \"shared\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/reports/shared-q4 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "resource_id": "ops_audit",
+      "method": "GET",
+      "path": "/ops/audit",
+      "decision": "inconclusive",
+      "http_status": 500,
+      "latency_ms": 0.373,
+      "reason": "5xx-error-500",
+      "evidence_verified": false,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/ops/audit",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 500,
+        "response_headers": {
+          "content-length": "25",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"backend crash\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/ops/audit -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "resource_id": "experimental_metrics",
+      "method": "GET",
+      "path": "/experimental/metrics",
+      "decision": "deny",
+      "http_status": 403,
+      "latency_ms": 0.422,
+      "reason": "http-403",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/experimental/metrics",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/experimental/metrics -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "resource_id": "alpha_doc",
+      "method": "GET",
+      "path": "/tenants/alpha/docs/doc-1",
+      "decision": "inconclusive",
+      "http_status": null,
+      "latency_ms": 250.763,
+      "reason": "timeout:ReadTimeout",
+      "evidence_verified": false,
+      "evidence_sha256": "",
+      "evidence": null
+    },
+    {
+      "identity_id": "beta_member",
+      "resource_id": "beta_doc",
+      "method": "GET",
+      "path": "/tenants/beta/docs/doc-9",
+      "decision": "allow",
+      "http_status": 200,
+      "latency_ms": 0.581,
+      "reason": "http-200",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/beta/docs/doc-9",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "53",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-9\", \"tenant\": \"beta\", \"owner\": \"beta_member\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/beta/docs/doc-9 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "resource_id": "admin_cfg",
+      "method": "GET",
+      "path": "/admin/config",
+      "decision": "deny",
+      "http_status": 403,
+      "latency_ms": 0.354,
+      "reason": "http-403",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/admin/config",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/admin/config -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "resource_id": "shared_rep",
+      "method": "GET",
+      "path": "/reports/shared-q4",
+      "decision": "allow",
+      "http_status": 200,
+      "latency_ms": 0.358,
+      "reason": "http-200",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/reports/shared-q4",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "34",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"report\": \"q4\", \"summary\": \"shared\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/reports/shared-q4 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "resource_id": "ops_audit",
+      "method": "GET",
+      "path": "/ops/audit",
+      "decision": "inconclusive",
+      "http_status": 200,
+      "latency_ms": 0.347,
+      "reason": "ambiguous-empty-body",
+      "evidence_verified": false,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/ops/audit",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "3",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "response_body": "   ",
+        "curl_repro": "curl -X GET http://localhost:6102/ops/audit -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "resource_id": "experimental_metrics",
+      "method": "GET",
+      "path": "/experimental/metrics",
+      "decision": "deny",
+      "http_status": 403,
+      "latency_ms": 0.336,
+      "reason": "http-403",
+      "evidence_verified": true,
+      "evidence_sha256": "",
+      "evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/experimental/metrics",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/experimental/metrics -H 'Authorization: Bearer [REDACTED]'"
+      }
+    }
+  ],
+  "attestation": null
+}

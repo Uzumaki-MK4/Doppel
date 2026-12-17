@@ -1,0 +1,1013 @@
+{
+  "doppel_version": "1.2.0",
+  "manifest_name": "Synthetic Multi-Tenant Drift Lab",
+  "policy_version": "2026-12-18.v1",
+  "baseline_env": "local-baseline",
+  "candidate_env": "local-candidate",
+  "baseline_target": "http://localhost:6101",
+  "candidate_target": "http://localhost:6102",
+  "provenance": "drift-local-fixture-eval",
+  "generated_at": "2026-12-17T23:06:19.750562Z",
+  "summary": {
+    "total_cells": 18,
+    "identities_count": 3,
+    "resources_count": 6,
+    "mandatory_cells": 15,
+    "mandatory_missing_policy": 0,
+    "mandatory_missing_observation": 0,
+    "mandatory_insufficient_evidence": 3,
+    "mandatory_invalid_identity": 0,
+    "mandatory_incomplete": 3,
+    "violations": 2,
+    "confirmed_violations": 2,
+    "suspected_findings": 3,
+    "unexpected_access_gain": 2,
+    "broken_expected_access": 1,
+    "approved_change": 1,
+    "unmodeled_change": 1,
+    "unchanged_allow": 5,
+    "unchanged_deny": 3,
+    "unchanged_unmodeled": 2,
+    "remediated_access": 0,
+    "restored_expected_access": 0,
+    "inconclusive": 3,
+    "comparison_duration_ms": 0.541
+  },
+  "compatibility_issues": [],
+  "invalid_identities": [],
+  "attestation_status": {
+    "baseline": "inline-evidence",
+    "candidate": "inline-evidence"
+  },
+  "entries": [
+    {
+      "identity_id": "alpha_member",
+      "role": "member",
+      "tenant": "alpha",
+      "resource_id": "alpha_doc",
+      "resource_path": "/tenants/alpha/docs/doc-1",
+      "method": "GET",
+      "resource_tenant": "alpha",
+      "expected_decision": "allow",
+      "baseline_decision": "allow",
+      "candidate_decision": "allow",
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "category": "unchanged_allow",
+      "status": "confirmed",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Access remains allowed matching explicit expected policy.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/tenants/alpha/docs/doc-1",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "55",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-1\", \"tenant\": \"alpha\", \"owner\": \"alpha_member\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/tenants/alpha/docs/doc-1 -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/alpha/docs/doc-1",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "55",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-1\", \"tenant\": \"alpha\", \"owner\": \"alpha_member\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/alpha/docs/doc-1 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "role": "member",
+      "tenant": "alpha",
+      "resource_id": "beta_doc",
+      "resource_path": "/tenants/beta/docs/doc-9",
+      "method": "GET",
+      "resource_tenant": "beta",
+      "expected_decision": "deny",
+      "baseline_decision": "deny",
+      "candidate_decision": "allow",
+      "baseline_status": 403,
+      "candidate_status": 200,
+      "category": "unexpected_access_gain",
+      "status": "confirmed",
+      "severity": "critical",
+      "mandatory": true,
+      "is_violation": true,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Security policy violation on cross-tenant resource: alpha_member gained unexpected access (deny -> allow) against expected 'deny'.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/tenants/beta/docs/doc-9",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/tenants/beta/docs/doc-9 -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/beta/docs/doc-9",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "60",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-9\", \"tenant\": \"beta\", \"secret\": \"[REDACTED]\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/beta/docs/doc-9 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "role": "member",
+      "tenant": "alpha",
+      "resource_id": "admin_cfg",
+      "resource_path": "/admin/config",
+      "method": "GET",
+      "resource_tenant": "platform",
+      "expected_decision": "deny",
+      "baseline_decision": "deny",
+      "candidate_decision": "allow",
+      "baseline_status": 403,
+      "candidate_status": 200,
+      "category": "unexpected_access_gain",
+      "status": "confirmed",
+      "severity": "critical",
+      "mandatory": true,
+      "is_violation": true,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Security policy violation on cross-tenant resource: alpha_member gained unexpected access (deny -> allow) against expected 'deny'.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/admin/config",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "22",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"admin_only\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/admin/config -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/admin/config",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "39",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"config\": \"prod-lab\", \"admin_flag\": true}",
+        "curl_repro": "curl -X GET http://localhost:6102/admin/config -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "role": "member",
+      "tenant": "alpha",
+      "resource_id": "shared_rep",
+      "resource_path": "/reports/shared-q4",
+      "method": "GET",
+      "resource_tenant": "alpha",
+      "expected_decision": "allow",
+      "baseline_decision": "allow",
+      "candidate_decision": "allow",
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "category": "unchanged_allow",
+      "status": "confirmed",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Access remains allowed matching explicit expected policy.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/reports/shared-q4",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "34",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"report\": \"q4\", \"summary\": \"shared\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/reports/shared-q4 -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/reports/shared-q4",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "34",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"report\": \"q4\", \"summary\": \"shared\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/reports/shared-q4 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "role": "member",
+      "tenant": "alpha",
+      "resource_id": "ops_audit",
+      "resource_path": "/ops/audit",
+      "method": "GET",
+      "resource_tenant": "platform",
+      "expected_decision": "deny",
+      "baseline_decision": "deny",
+      "candidate_decision": "deny",
+      "baseline_status": 403,
+      "candidate_status": 403,
+      "category": "unchanged_deny",
+      "status": "confirmed",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Access remains denied matching explicit expected policy.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/ops/audit",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/ops/audit -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/ops/audit",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/ops/audit -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_member",
+      "role": "member",
+      "tenant": "alpha",
+      "resource_id": "experimental_metrics",
+      "resource_path": "/experimental/metrics",
+      "method": "GET",
+      "resource_tenant": "alpha",
+      "expected_decision": null,
+      "baseline_decision": "deny",
+      "candidate_decision": "allow",
+      "baseline_status": 403,
+      "candidate_status": 200,
+      "category": "unmodeled_change",
+      "status": "suspected",
+      "severity": "info",
+      "mandatory": false,
+      "is_violation": false,
+      "requires_policy": true,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Access changed (deny -> allow) with no explicit expected policy in manifest; add an expected_policies rule before classifying as a violation.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/experimental/metrics",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/experimental/metrics -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/experimental/metrics",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "31",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"metric\": \"cpu_pct\", \"value\": 42}",
+        "curl_repro": "curl -X GET http://localhost:6102/experimental/metrics -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "role": "admin",
+      "tenant": "alpha",
+      "resource_id": "alpha_doc",
+      "resource_path": "/tenants/alpha/docs/doc-1",
+      "method": "GET",
+      "resource_tenant": "alpha",
+      "expected_decision": "allow",
+      "baseline_decision": "allow",
+      "candidate_decision": "allow",
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "category": "unchanged_allow",
+      "status": "confirmed",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Access remains allowed matching explicit expected policy.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/tenants/alpha/docs/doc-1",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "54",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-1\", \"tenant\": \"alpha\", \"owner\": \"alpha_admin\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/tenants/alpha/docs/doc-1 -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/alpha/docs/doc-1",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "54",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-1\", \"tenant\": \"alpha\", \"owner\": \"alpha_admin\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/alpha/docs/doc-1 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "role": "admin",
+      "tenant": "alpha",
+      "resource_id": "beta_doc",
+      "resource_path": "/tenants/beta/docs/doc-9",
+      "method": "GET",
+      "resource_tenant": "beta",
+      "expected_decision": "deny",
+      "baseline_decision": "deny",
+      "candidate_decision": "deny",
+      "baseline_status": 403,
+      "candidate_status": 403,
+      "category": "unchanged_deny",
+      "status": "confirmed",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Access remains denied matching explicit expected policy.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/tenants/beta/docs/doc-9",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/tenants/beta/docs/doc-9 -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/beta/docs/doc-9",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/beta/docs/doc-9 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "role": "admin",
+      "tenant": "alpha",
+      "resource_id": "admin_cfg",
+      "resource_path": "/admin/config",
+      "method": "GET",
+      "resource_tenant": "platform",
+      "expected_decision": "allow",
+      "baseline_decision": "allow",
+      "candidate_decision": "deny",
+      "baseline_status": 200,
+      "candidate_status": 403,
+      "category": "broken_expected_access",
+      "status": "confirmed",
+      "severity": "medium",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Expected 'allow' access stopped working in candidate (allow -> deny).",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/admin/config",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"config\": \"prod-lab\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/admin/config -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/admin/config",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/admin/config -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "role": "admin",
+      "tenant": "alpha",
+      "resource_id": "shared_rep",
+      "resource_path": "/reports/shared-q4",
+      "method": "GET",
+      "resource_tenant": "alpha",
+      "expected_decision": "allow",
+      "baseline_decision": "allow",
+      "candidate_decision": "allow",
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "category": "unchanged_allow",
+      "status": "confirmed",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Access remains allowed matching explicit expected policy.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/reports/shared-q4",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "34",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"report\": \"q4\", \"summary\": \"shared\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/reports/shared-q4 -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/reports/shared-q4",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "34",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"report\": \"q4\", \"summary\": \"shared\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/reports/shared-q4 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "role": "admin",
+      "tenant": "alpha",
+      "resource_id": "ops_audit",
+      "resource_path": "/ops/audit",
+      "method": "GET",
+      "resource_tenant": "platform",
+      "expected_decision": "allow",
+      "baseline_decision": "allow",
+      "candidate_decision": "inconclusive",
+      "baseline_status": 200,
+      "candidate_status": 500,
+      "category": "inconclusive",
+      "status": "inconclusive",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": false,
+      "reason": "Insufficient evidence to classify drift: candidate=inconclusive (5xx-error-500)",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/ops/audit",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "13",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"events\": 14}",
+        "curl_repro": "curl -X GET http://localhost:6101/ops/audit -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/ops/audit",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 500,
+        "response_headers": {
+          "content-length": "25",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"backend crash\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/ops/audit -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "alpha_admin",
+      "role": "admin",
+      "tenant": "alpha",
+      "resource_id": "experimental_metrics",
+      "resource_path": "/experimental/metrics",
+      "method": "GET",
+      "resource_tenant": "alpha",
+      "expected_decision": null,
+      "baseline_decision": "deny",
+      "candidate_decision": "deny",
+      "baseline_status": 403,
+      "candidate_status": 403,
+      "category": "unchanged_unmodeled",
+      "status": "suspected",
+      "severity": "info",
+      "mandatory": false,
+      "is_violation": false,
+      "requires_policy": true,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Observed unchanged 'deny' without an explicit expected policy in manifest.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/experimental/metrics",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/experimental/metrics -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/experimental/metrics",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/experimental/metrics -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "role": "member",
+      "tenant": "beta",
+      "resource_id": "alpha_doc",
+      "resource_path": "/tenants/alpha/docs/doc-1",
+      "method": "GET",
+      "resource_tenant": "alpha",
+      "expected_decision": "deny",
+      "baseline_decision": "deny",
+      "candidate_decision": "inconclusive",
+      "baseline_status": 403,
+      "candidate_status": null,
+      "category": "inconclusive",
+      "status": "inconclusive",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": false,
+      "reason": "Insufficient evidence to classify drift: candidate=inconclusive (timeout:ReadTimeout)",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/tenants/alpha/docs/doc-1",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/tenants/alpha/docs/doc-1 -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": null
+    },
+    {
+      "identity_id": "beta_member",
+      "role": "member",
+      "tenant": "beta",
+      "resource_id": "beta_doc",
+      "resource_path": "/tenants/beta/docs/doc-9",
+      "method": "GET",
+      "resource_tenant": "beta",
+      "expected_decision": "allow",
+      "baseline_decision": "allow",
+      "candidate_decision": "allow",
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "category": "unchanged_allow",
+      "status": "confirmed",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Access remains allowed matching explicit expected policy.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/tenants/beta/docs/doc-9",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "53",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-9\", \"tenant\": \"beta\", \"owner\": \"beta_member\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/tenants/beta/docs/doc-9 -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/tenants/beta/docs/doc-9",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "53",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"doc\": \"doc-9\", \"tenant\": \"beta\", \"owner\": \"beta_member\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/tenants/beta/docs/doc-9 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "role": "member",
+      "tenant": "beta",
+      "resource_id": "admin_cfg",
+      "resource_path": "/admin/config",
+      "method": "GET",
+      "resource_tenant": "platform",
+      "expected_decision": "deny",
+      "baseline_decision": "deny",
+      "candidate_decision": "deny",
+      "baseline_status": 403,
+      "candidate_status": 403,
+      "category": "unchanged_deny",
+      "status": "confirmed",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Access remains denied matching explicit expected policy.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/admin/config",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "22",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"admin_only\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/admin/config -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/admin/config",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/admin/config -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "role": "member",
+      "tenant": "beta",
+      "resource_id": "shared_rep",
+      "resource_path": "/reports/shared-q4",
+      "method": "GET",
+      "resource_tenant": "alpha",
+      "expected_decision": "allow",
+      "baseline_decision": "deny",
+      "candidate_decision": "allow",
+      "baseline_status": 403,
+      "candidate_status": 200,
+      "category": "approved_change",
+      "status": "confirmed",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Approved policy change [SEC-204] by [REDACTED]: Intentional read-only access granted to beta_member for shared Q4 summary.",
+      "approved_change_ref": {
+        "id": "approve-shared-q4-beta",
+        "policy_version": "2026-12-18.v1",
+        "identity_id": "beta_member",
+        "resource_id": "shared_rep",
+        "from_decision": "deny",
+        "to_decision": "allow",
+        "approved_by": "secops-review@example.test",
+        "ticket": "SEC-204",
+        "reason": "Intentional read-only access granted to beta_member for shared Q4 summary."
+      },
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/reports/shared-q4",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/reports/shared-q4 -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/reports/shared-q4",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "34",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"report\": \"q4\", \"summary\": \"shared\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/reports/shared-q4 -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "role": "member",
+      "tenant": "beta",
+      "resource_id": "ops_audit",
+      "resource_path": "/ops/audit",
+      "method": "GET",
+      "resource_tenant": "platform",
+      "expected_decision": "deny",
+      "baseline_decision": "deny",
+      "candidate_decision": "inconclusive",
+      "baseline_status": 403,
+      "candidate_status": 200,
+      "category": "inconclusive",
+      "status": "inconclusive",
+      "severity": "info",
+      "mandatory": true,
+      "is_violation": false,
+      "requires_policy": false,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": false,
+      "reason": "Insufficient evidence to classify drift: candidate=inconclusive (ambiguous-empty-body)",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/ops/audit",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/ops/audit -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/ops/audit",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 200,
+        "response_headers": {
+          "content-length": "3",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "response_body": "   ",
+        "curl_repro": "curl -X GET http://localhost:6102/ops/audit -H 'Authorization: Bearer [REDACTED]'"
+      }
+    },
+    {
+      "identity_id": "beta_member",
+      "role": "member",
+      "tenant": "beta",
+      "resource_id": "experimental_metrics",
+      "resource_path": "/experimental/metrics",
+      "method": "GET",
+      "resource_tenant": "alpha",
+      "expected_decision": null,
+      "baseline_decision": "deny",
+      "candidate_decision": "deny",
+      "baseline_status": 403,
+      "candidate_status": 403,
+      "category": "unchanged_unmodeled",
+      "status": "suspected",
+      "severity": "info",
+      "mandatory": false,
+      "is_violation": false,
+      "requires_policy": true,
+      "baseline_evidence_verified": true,
+      "candidate_evidence_verified": true,
+      "reason": "Observed unchanged 'deny' without an explicit expected policy in manifest.",
+      "approved_change_ref": null,
+      "baseline_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6101/experimental/metrics",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6101/experimental/metrics -H 'Authorization: Bearer [REDACTED]'"
+      },
+      "candidate_evidence": {
+        "request_method": "GET",
+        "request_url": "http://localhost:6102/experimental/metrics",
+        "request_headers": {
+          "Authorization": "Bearer [REDACTED]"
+        },
+        "request_body": null,
+        "response_status": 403,
+        "response_headers": {
+          "content-length": "21",
+          "content-type": "application/json"
+        },
+        "response_body": "{\"error\": \"forbidden\"}",
+        "curl_repro": "curl -X GET http://localhost:6102/experimental/metrics -H 'Authorization: Bearer [REDACTED]'"
+      }
+    }
+  ],
+  "advisory": null
+}

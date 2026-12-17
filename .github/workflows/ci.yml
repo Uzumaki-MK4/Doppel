@@ -43,6 +43,17 @@ jobs:
       - name: Verify local fixture benchmark
         run: python benchmark/local_eval.py
 
+      - name: Verify authorization drift benchmark and CLI gate (advisory default)
+        run: |
+          python benchmark/drift_eval.py --advisory
+          doppel drift compare \
+            --manifest benchmark/drift_fixtures/manifest.yaml \
+            --baseline benchmark/drift_fixtures/baseline_snapshot.json \
+            --candidate benchmark/drift_fixtures/candidate_snapshot.json
+          # Optional strict CI gates:
+          # python benchmark/drift_eval.py --strict
+          # doppel drift compare ... --fail-on-violation --fail-on-inconclusive
+
       - name: Build wheel and verify clean installation
         run: |
           python -m build --wheel --outdir dist-ci

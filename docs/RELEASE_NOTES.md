@@ -1,20 +1,24 @@
-# Release Preparation & Publication Package (v1.1.0)
+# Release Preparation & Publication Package (v1.2.0 & v1.1.0)
 
-> **Note:** Prepared for review only — not published externally.
-
----
-
-## GitHub Metadata Draft
-
-### Repository Description (<= 350 chars)
-`AI-assisted API authorization assessment tool (OpenAPI -> two-user BOLA/BFLA testing with deterministic gates, schema-constrained local LLM oracle, privacy-first redaction, and transport scope guard).`
-
-### Recommended GitHub Topics
-`api-security` `owasp-api-top-10` `bola` `idor` `authorization` `appsec` `openapi` `llm-security` `ollama` `python` `pydantic` `security-testing`
+> **Note:** Prepared for review only — not published externally. Verified `v1.1.0` clean release artifacts remain preserved separately.
 
 ---
 
-## GitHub Release Notes Draft (`v1.1.0`)
+## Release Highlights — Doppel `v1.2.0` (Authorization Drift Monitor — Correctness & Safety Hardening)
+
+Adds cross-environment & snapshot **Authorization Drift Monitoring** on top of Doppel `v1.1.0` while preserving all `v1.1.0` scanning, privacy, and scope controls:
+
+- **Versioned Policy, Empty-Manifest Rejection & Mandatory Coverage (`doppel/drift/models.py`, `doppel/cli.py`):** `DriftManifest` enforces non-empty `identities` and `resources` (`ValidationError`, CLI exit `4`), supports `mandatory` resources and `policy_coverage` (`mandatory_resources` / `all_cells`), resource-specific evidence rules (`expected_resource_ids`, `required_fields`, `expected_fields`), and `approved_changes` explicitly scoped to `(identity_id, resource_id, policy_version, from_decision -> to_decision)`. Duplicate approval IDs/transitions, conflicting targets, stale `policy_version` references, and approvals contradicting `expected_policies` fail validation loudly (`ValueError`).
+- **Snapshot Compatibility Validation (`doppel/drift/comparator.py`):** `validate_snapshot_compatibility()` validates `snapshot_version` (`1.0`), `policy_version` compatibility, declared identity/resource identifiers, HTTP method/path agreement, and duplicate coordinates — never silently overwriting duplicate observations (duplicates and method/path mismatches degrade affected cells cleanly to `inconclusive` unless strict rejection is selected).
+- **Mandatory Evidence Completeness & Stripped-Snapshot Attestation (`doppel/drift/comparator.py`, `doppel/drift/collector.py`, `doppel/drift/models.py`):** Mandatory cells—including `unchanged_allow` and `unchanged_deny`—now require independently verified supporting HTTP `Evidence` matching `http_status`, method, resource path, and body classification (`_verify_observation_evidence`). Unbacked `"evidence_verified": true` claims in imported JSON are rejected under `--strict-complete` (`exit 3`); when original response bodies must be stripped, `write_snapshot(..., strip_evidence=True, attestation_key=...)` (`--strip-evidence`) attaches a keyed HMAC-SHA256 `SnapshotAttestation` over per-observation `evidence_sha256` digests verified via `--attestation-key` / `DOPPEL_DRIFT_ATTESTATION_KEY`.
+- **Authentication Validity & Anonymous Identity Support (`doppel/drift/collector.py`, `doppel/drift/comparator.py`):** Authenticated identities treat HTTP `401` and expired/mismatched `whoami_path` / `identity_validity_path` sessions as `inconclusive`, never reporting an expired credential as verified `unchanged_deny`. Supports `anonymous: true` identities (`401` verified as unauthenticated deny), `expected_subject`, `validity_fields`, and `require_identity_validity`, returning `exit 3` under `--strict-complete` (`mandatory_invalid_identity > 0`).
+- **Safe Read-Only Probe Default & CI Exit Gates (`doppel/cli.py`, `.github/workflows/ci.yml`):** Live `doppel drift probe` permits read-only HTTP methods (`GET`/`HEAD`/`OPTIONS`) by default and refuses mutating methods unless both `--allow-writes` and `--confirm-authorized` are set. `doppel drift compare` enforces `ScopeGuard` + `Redactor` (`0600` on `--raw-evidence`), remains advisory by default (`0`), and returns distinct exit codes for verified policy violations (`1` with `--fail-on-violation`), scope refusal (`2`), incomplete assessments (`3` with `--strict-complete` when mandatory policies, observations, verified evidence, or identity validity fail, or `--fail-on-inconclusive`), and invalid/incompatible/tampered inputs (`4`).
+- **Dashboard Access Matrix (`dashboard.py`):** Adds the read-only **🔀 Drift Matrix** tab with Identity x Resource grid, `Confirmed Violations` / `Suspected` / `Inconclusive` metrics, compatibility warnings, category/tenant filters, size-capped sanitized uploads, and downloadable redacted HTML reports.
+- **Synthetic Drift & Negative-Control Evaluation (`benchmark/drift_eval.py`):** Scores `2/2` expected violations (`confirmed_violations=2`, `1.00` precision/recall), `18/18` category accuracy (including `SEC-204` approved change, broken expected access, unmodeled changes, and `3/3` inconclusive scenarios), plus `44` independent negative-control cells covering clean isolation (`whoami_path`), explicit `anonymous` `401`, expired `401` session invalidation (`11` cells), and `404`/`204`/`[]`/HTML/login-JSON/generic-msg/arbitrary-JSON/mismatched-ID/soft-error/malformed outcomes (`0` false positives).
+
+---
+
+## GitHub Release Notes Draft (`v1.1.0` — Preserved)
 
 ### Doppel v1.1.0 — Privacy, Scope Safety, AI Reliability & Distribution Upgrade
 

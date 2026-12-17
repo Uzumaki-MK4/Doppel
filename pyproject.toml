@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doppel"
-version = "1.1.0"
+version = "1.2.0"
 description = "AI-assisted API authorization assessment tool (BOLA/IDOR via a local LLM oracle)."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -58,6 +58,7 @@ include = ["doppel*"]
 
 [tool.setuptools.package-data]
 "doppel.report" = ["template.html"]
+"doppel.drift" = ["template.html"]
 "doppel" = ["wordlists/*.txt"]
 
 [tool.pytest.ini_options]

@@ -24,12 +24,15 @@ import yaml
 
 from doppel.core.models import ScanResult
 from doppel.core.privacy import Redactor
+from doppel.drift.models import DriftReport
+from doppel.drift.report import redact_drift_report, render_drift_report
 
 _log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent
 BENCH = ROOT / "benchmark"
 RESULTS = BENCH / "results"
+DRIFT_DIR = BENCH / "drift_fixtures"
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 
 # Canonical arm order for the ablation.
@@ -166,6 +169,93 @@ def parse_oracle(raw_response: str) -> dict:
         return {}
 
 
+def parse_uploaded_drift_report(
+    raw_bytes: bytes, *, max_bytes: int = MAX_UPLOAD_BYTES
+) -> DriftReport:
+    """Parse and redact an uploaded DriftReport JSON artifact safely in memory."""
+    if len(raw_bytes) > max_bytes:
+        raise ValueError(f"Uploaded drift file exceeds maximum allowed size ({max_bytes} bytes).")
+    parsed = DriftReport.model_validate_json(raw_bytes.decode("utf-8"))
+    return redact_drift_report(parsed, redactor=Redactor())
+
+
+def load_drift_reports_safe(
+    drift_dir: Path | None = None,
+) -> tuple[dict[str, DriftReport], list[str]]:
+    """Load saved redacted DriftReport JSON files gracefully, returning (reports, warnings)."""
+    base = drift_dir or DRIFT_DIR
+    reports: dict[str, DriftReport] = {}
+    warnings: list[str] = []
+    if not base.is_dir():
+        return reports, warnings
+    for p in sorted(base.glob("*report*.json")):
+        try:
+            raw = DriftReport.model_validate_json(p.read_text(encoding="utf-8"))
+            reports[p.stem] = redact_drift_report(raw, redactor=Redactor())
+        except (OSError, ValueError, UnicodeDecodeError) as exc:
+            warnings.append(f"Skipping drift artifact {p.name}: {exc}")
+    return reports, warnings
+
+
+def build_access_matrix_rows(
+    report: DriftReport,
+    *,
+    category_filter: str | None = None,
+    tenant_filter: str | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Build Identity x Resource matrix rows and flat detail rows for the Drift dashboard."""
+    filtered = [
+        e
+        for e in report.entries
+        if (not category_filter or category_filter == "all" or e.category == category_filter)
+        and (not tenant_filter or tenant_filter == "all" or e.tenant == tenant_filter)
+    ]
+
+    resource_cols: list[str] = []
+    seen_res: set[str] = set()
+    for e in filtered:
+        label = f"{e.resource_id} ({e.method} {e.resource_path})"
+        if e.resource_id not in seen_res:
+            seen_res.add(e.resource_id)
+            resource_cols.append((e.resource_id, label))
+
+    by_ident: dict[str, dict[str, Any]] = {}
+    for e in filtered:
+        row = by_ident.setdefault(
+            e.identity_id,
+            {"Identity": e.identity_id, "Role": e.role, "Tenant": e.tenant},
+        )
+        col_label = f"{e.resource_id} ({e.method} {e.resource_path})"
+        badge = "VIOLATION" if e.is_violation else e.category
+        row[col_label] = f"{e.baseline_decision} -> {e.candidate_decision} [{badge}]"
+
+    matrix_rows: list[dict[str, Any]] = []
+    for row in by_ident.values():
+        ordered = {"Identity": row["Identity"], "Role": row["Role"], "Tenant": row["Tenant"]}
+        for _rid, label in resource_cols:
+            ordered[label] = row.get(label, "—")
+        matrix_rows.append(ordered)
+
+    detail_rows = [
+        {
+            "Identity": e.identity_id,
+            "Role": e.role,
+            "Tenant": e.tenant,
+            "Resource": f"{e.method} {e.resource_path}",
+            "Expected": e.expected_decision or "unmodeled",
+            "Baseline": e.baseline_decision,
+            "Candidate": e.candidate_decision,
+            "Category": e.category,
+            "Status": e.status.upper(),
+            "Violation": e.is_violation,
+            "Severity": e.severity.value.upper(),
+            "Reason": e.reason,
+        }
+        for e in filtered
+    ]
+    return matrix_rows, detail_rows
+
+
 # --------------------------------------------------------------------------- #
 # Streamlit UI (everything below touches st.*; kept out of the pure helpers)
 # --------------------------------------------------------------------------- #
@@ -218,19 +308,27 @@ def main() -> None:  # pragma: no cover - exercised by `streamlit run`, not pyte
 
     # Optional read-only upload when saved files are missing or for offline inspection.
     uploaded_result: ScanResult | None = None
+    uploaded_drift: DriftReport | None = None
     with st.sidebar:
         st.subheader("Offline Artifact Viewer")
-        st.caption("Upload a saved `ScanResult` JSON (read-only, redacted on load).")
-        up = st.file_uploader("Upload ScanResult JSON", type=["json"])
+        st.caption("Upload a saved `ScanResult` or `DriftReport` JSON (read-only, redacted on load).")
+        up = st.file_uploader("Upload ScanResult JSON", type=["json"], key="scan_upload")
         if up is not None:
             try:
                 uploaded_result = parse_uploaded_result(up.getvalue())
                 st.success(f"Loaded {len(uploaded_result.findings)} findings from {up.name}.")
             except (ValueError, UnicodeDecodeError) as exc:
                 st.error(f"Invalid ScanResult JSON: {exc}")
+        up_drift = st.file_uploader("Upload DriftReport JSON", type=["json"], key="drift_upload")
+        if up_drift is not None:
+            try:
+                uploaded_drift = parse_uploaded_drift_report(up_drift.getvalue())
+                st.success(f"Loaded {len(uploaded_drift.entries)} drift cells from {up_drift.name}.")
+            except (ValueError, UnicodeDecodeError) as exc:
+                st.error(f"Invalid DriftReport JSON: {exc}")
 
-    tab_abl, tab_find, tab_bola, tab_report, tab_about = st.tabs(
-        ["📊 Ablation", "🔍 Findings", "🧠 BOLA deep-dive", "📄 Report", "📖 About"]
+    tab_abl, tab_find, tab_bola, tab_drift, tab_report, tab_about = st.tabs(
+        ["📊 Ablation", "🔍 Findings", "🧠 BOLA deep-dive", "🔀 Drift Matrix", "📄 Report", "📖 About"]
     )
 
     # ---- Ablation ----
@@ -347,6 +445,67 @@ def main() -> None:  # pragma: no cover - exercised by `streamlit run`, not pyte
             with st.expander("Cross-access response (redacted)"):
                 st.code(f.evidence.curl_repro, language="bash")
                 st.code((f.evidence.response_body or "")[:3000], language="json")
+
+    # ---- Drift Matrix ----
+    with tab_drift:
+        st.subheader("Authorization Drift Monitor — Identity x Resource Access Matrix")
+        st.caption(
+            "Compares two environment snapshots against explicit versioned manifest policies. "
+            "Security violations are flagged only when explicit expected policy is 'deny'."
+        )
+        drift_sources, drift_warnings = load_drift_reports_safe()
+        for warn in drift_warnings:
+            st.warning(warn)
+        if uploaded_drift is not None:
+            drift_sources["Uploaded DriftReport"] = uploaded_drift
+
+        if not drift_sources:
+            st.info(
+                "No saved drift comparison reports found in `benchmark/drift_fixtures/`. "
+                "Generate one with `doppel drift compare ...` or upload a `DriftReport` JSON in the sidebar."
+            )
+        else:
+            pick_d = st.selectbox("Drift comparison report", list(drift_sources), key="drift_pick")
+            drep = drift_sources[pick_d]
+            ds = drep.summary
+            m1, m2, m3, m4, m5 = st.columns(5)
+            m1.metric("Confirmed Violations", ds.confirmed_violations)
+            m2.metric("Suspected / Unmodeled", ds.suspected_findings)
+            m3.metric("Broken Expected", ds.broken_expected_access)
+            m4.metric("Approved Changes", ds.approved_change)
+            m5.metric("Inconclusive", ds.inconclusive)
+            if drep.compatibility_issues:
+                for issue in drep.compatibility_issues:
+                    st.warning(issue)
+
+            cats = ["all", *sorted({e.category for e in drep.entries})]
+            tenants = ["all", *sorted({e.tenant for e in drep.entries})]
+            f1, f2 = st.columns(2)
+            sel_cat = f1.selectbox("Filter category", cats, key="drift_cat")
+            sel_tenant = f2.selectbox("Filter identity tenant", tenants, key="drift_tenant")
+
+            matrix_rows, detail_rows = build_access_matrix_rows(
+                drep, category_filter=sel_cat, tenant_filter=sel_tenant
+            )
+            if matrix_rows:
+                st.markdown("**Observed Access Matrix (`Baseline -> Candidate [Classification]`)**")
+                st.dataframe(matrix_rows, use_container_width=True, hide_index=True)
+            st.markdown("**Detailed Drift & Policy Assessment Table**")
+            st.dataframe(detail_rows, use_container_width=True, hide_index=True)
+
+            if drep.advisory is not None:
+                st.info(
+                    f"AI Advisory ({drep.advisory.model}, non-authoritative, status={drep.advisory.status}): "
+                    f"{drep.advisory.summary}"
+                )
+
+            drift_html = render_drift_report(drep)
+            st.download_button(
+                "⬇️ Download redacted Drift HTML report",
+                drift_html,
+                file_name=f"doppel_drift_{pick_d}.html",
+                mime="text/html",
+            )
 
     # ---- Report ----
     with tab_report:
