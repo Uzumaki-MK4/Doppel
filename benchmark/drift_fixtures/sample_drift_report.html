@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doppel Drift Report — Synthetic Multi-Tenant Drift Lab</title>
+  <style>
+    :root {
+      --bg: #f5f6f8; --card: #ffffff; --ink: #1c2330; --muted: #647089;
+      --line: #e3e7ee; --accent: #3856d6;
+      --critical: #b0002e; --high: #d8382b; --medium: #d97706;
+      --ok: #1b7f4b; --info: #59657d; --approved: #0f766e;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+    code, pre { font-family: "SF Mono", "Cascadia Code", Consolas, monospace; }
+
+    header.top { background: linear-gradient(135deg, #1c2330, #2b3550); color: #fff; padding: 26px 0 22px; }
+    header.top .wrap { padding-bottom: 0; }
+    header.top h1 { margin: 0; font-size: 24px; }
+    header.top .sub { color: #c7d0e4; margin-top: 4px; font-size: 13px; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 18px; margin-top: 16px; }
+    .meta .k { color: #9aa6c2; text-transform: uppercase; letter-spacing: .05em; font-size: 11px; }
+    .meta .v { color: #fff; font-weight: 600; word-break: break-word; font-size: 13px; }
+
+    .summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: #fff; }
+    .pill.viol { background: var(--critical); }
+    .pill.brk { background: var(--medium); }
+    .pill.app { background: var(--approved); }
+    .pill.unm { background: #4b5563; }
+    .pill.ok { background: var(--ok); }
+    .pill.inc { background: var(--info); }
+    .pill.zero { opacity: .45; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+      padding: 16px 18px; margin: 14px 0; box-shadow: 0 1px 2px rgba(20,30,60,.04); }
+    h2 { font-size: 17px; margin: 24px 0 10px; }
+
+    .matrix-wrap { overflow-x: auto; }
+    table.matrix { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.matrix th, table.matrix td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    table.matrix th { background: #f2f4f9; font-weight: 700; }
+    .cell-viol { background: #fdecef; color: #7f1d1d; }
+    .cell-brk { background: #fef3c7; color: #78350f; }
+    .cell-app { background: #e6fffa; color: #115e59; }
+    .cell-unm { background: #f3f4f6; color: #374151; }
+    .cell-inc { background: #eef1f7; color: #3d475e; }
+    .cell-ok { background: #ecfdf5; color: #065f46; }
+
+    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+      background: #eef1f7; color: #3d475e; text-transform: uppercase; }
+    .tag.critical { background: var(--critical); color: #fff; }
+    .tag.high { background: var(--high); color: #fff; }
+    .tag.medium { background: var(--medium); color: #fff; }
+    .tag.ok { background: var(--ok); color: #fff; }
+
+    .advisory { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid var(--accent);
+      border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
+    pre { background: #0f1524; color: #d6def0; padding: 10px 12px; border-radius: 6px;
+      overflow-x: auto; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+    details { margin-top: 8px; }
+    details > summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    footer { margin-top: 32px; color: var(--muted); font-size: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Authorization Drift Report</h1>
+    <div class="sub">Synthetic Multi-Tenant Drift Lab · policy v2026-12-18.v1 · local-baseline &rarr; local-candidate</div>
+    <div class="meta">
+      <div><div class="k">Baseline</div><div class="v">local-baseline (http://localhost:6101)</div></div>
+      <div><div class="k">Candidate</div><div class="v">local-candidate (http://localhost:6102)</div></div>
+      <div><div class="k">Matrix Size</div><div class="v">3 identities &times; 6 resources</div></div>
+      <div><div class="k">Comparison Speed</div><div class="v">0.541 ms</div></div>
+      <div><div class="k">Doppel Version</div><div class="v">1.2.0</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="summary">
+    <span class="pill viol">Confirmed Violations: 2</span>
+    <span class="pill unm">Suspected / Unmodeled: 3</span>
+    <span class="pill brk">Broken Expected: 1</span>
+    <span class="pill app">Approved Changes: 1</span>
+    <span class="pill ok">Unchanged (Policy Match): 8</span>
+    <span class="pill inc">Inconclusive: 3</span>
+  </div>
+
+
+
+  <h2>Identity &times; Resource Access Matrix</h2>
+  <div class="card matrix-wrap">
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>Identity (Role · Tenant)</th>
+          <th><code>GET /tenants/alpha/docs/doc-1</code><br><small>alpha_doc · alpha</small></th>
+          <th><code>GET /tenants/beta/docs/doc-9</code><br><small>beta_doc · beta</small></th>
+          <th><code>GET /admin/config</code><br><small>admin_cfg · platform</small></th>
+          <th><code>GET /reports/shared-q4</code><br><small>shared_rep · alpha</small></th>
+          <th><code>GET /ops/audit</code><br><small>ops_audit · platform</small></th>
+          <th><code>GET /experimental/metrics</code><br><small>experimental_metrics · alpha</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>alpha_member</strong><br><small>member · alpha</small></td>
+          <td class="cell-ok">
+            <strong>ALLOW &rarr; ALLOW</strong><br>
+            <small>exp: allow · unchanged_allow</small>
+          </td>
+          <td class="cell-viol">
+            <strong>DENY &rarr; ALLOW</strong><br>
+            <small>exp: deny · unexpected_access_gain</small>
+          </td>
+          <td class="cell-viol">
+            <strong>DENY &rarr; ALLOW</strong><br>
+            <small>exp: deny · unexpected_access_gain</small>
+          </td>
+          <td class="cell-ok">
+            <strong>ALLOW &rarr; ALLOW</strong><br>
+            <small>exp: allow · unchanged_allow</small>
+          </td>
+          <td class="cell-ok">
+            <strong>DENY &rarr; DENY</strong><br>
+            <small>exp: deny · unchanged_deny</small>
+          </td>
+          <td class="cell-unm">
+            <strong>DENY &rarr; ALLOW</strong><br>
+            <small>exp: unmodeled · unmodeled_change</small>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>alpha_admin</strong><br><small>admin · alpha</small></td>
+          <td class="cell-ok">
+            <strong>ALLOW &rarr; ALLOW</strong><br>
+            <small>exp: allow · unchanged_allow</small>
+          </td>
+          <td class="cell-ok">
+            <strong>DENY &rarr; DENY</strong><br>
+            <small>exp: deny · unchanged_deny</small>
+          </td>
+          <td class="cell-brk">
+            <strong>ALLOW &rarr; DENY</strong><br>
+            <small>exp: allow · broken_expected_access</small>
+          </td>
+          <td class="cell-ok">
+            <strong>ALLOW &rarr; ALLOW</strong><br>
+            <small>exp: allow · unchanged_allow</small>
+          </td>
+          <td class="cell-inc">
+            <strong>ALLOW &rarr; INCONCLUSIVE</strong><br>
+            <small>exp: allow · inconclusive</small>
+          </td>
+          <td class="cell-unm">
+            <strong>DENY &rarr; DENY</strong><br>
+            <small>exp: unmodeled · unchanged_unmodeled</small>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>beta_member</strong><br><small>member · beta</small></td>
+          <td class="cell-inc">
+            <strong>DENY &rarr; INCONCLUSIVE</strong><br>
+            <small>exp: deny · inconclusive</small>
+          </td>
+          <td class="cell-ok">
+            <strong>ALLOW &rarr; ALLOW</strong><br>
+            <small>exp: allow · unchanged_allow</small>
+          </td>
+          <td class="cell-ok">
+            <strong>DENY &rarr; DENY</strong><br>
+            <small>exp: deny · unchanged_deny</small>
+          </td>
+          <td class="cell-app">
+            <strong>DENY &rarr; ALLOW</strong><br>
+            <small>exp: allow · approved_change</small>
+          </td>
+          <td class="cell-inc">
+            <strong>DENY &rarr; INCONCLUSIVE</strong><br>
+            <small>exp: deny · inconclusive</small>
+          </td>
+          <td class="cell-unm">
+            <strong>DENY &rarr; DENY</strong><br>
+            <small>exp: unmodeled · unchanged_unmodeled</small>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Actionable Drift Entries, Broken Access &amp; Inconclusive Checks</h2>
+  <div class="card">
+    <div>
+      <span class="tag critical">
+        unexpected_access_gain
+      </span>
+      <span class="tag">confirmed</span>
+<span class="tag critical">POLICY VIOLATION</span>      <span class="tag">critical</span>
+    </div>
+    <h3><code>alpha_member</code> (member · alpha) &rarr; <code>GET /tenants/beta/docs/doc-9</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>deny</code> ·
+      <strong>Baseline:</strong> <code>deny</code> (HTTP 403) ·
+      <strong>Candidate:</strong> <code>allow</code> (HTTP 200)    </p>
+    <p>Security policy violation on cross-tenant resource: alpha_member gained unexpected access (deny -&gt; allow) against expected &#39;deny&#39;.</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6101/tenants/beta/docs/doc-9 -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+      <p><strong>Candidate (local-candidate):</strong> HTTP 200</p>
+      <pre>curl -X GET http://localhost:6102/tenants/beta/docs/doc-9 -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;doc&#34;: &#34;doc-9&#34;, &#34;tenant&#34;: &#34;beta&#34;, &#34;secret&#34;: &#34;[REDACTED]&#34;}</pre>
+    </details>
+  </div>
+  <div class="card">
+    <div>
+      <span class="tag critical">
+        unexpected_access_gain
+      </span>
+      <span class="tag">confirmed</span>
+<span class="tag critical">POLICY VIOLATION</span>      <span class="tag">critical</span>
+    </div>
+    <h3><code>alpha_member</code> (member · alpha) &rarr; <code>GET /admin/config</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>deny</code> ·
+      <strong>Baseline:</strong> <code>deny</code> (HTTP 403) ·
+      <strong>Candidate:</strong> <code>allow</code> (HTTP 200)    </p>
+    <p>Security policy violation on cross-tenant resource: alpha_member gained unexpected access (deny -&gt; allow) against expected &#39;deny&#39;.</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6101/admin/config -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;admin_only&#34;}</pre>
+      <p><strong>Candidate (local-candidate):</strong> HTTP 200</p>
+      <pre>curl -X GET http://localhost:6102/admin/config -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;config&#34;: &#34;prod-lab&#34;, &#34;admin_flag&#34;: true}</pre>
+    </details>
+  </div>
+  <div class="card">
+    <div>
+      <span class="tag ok">
+        unmodeled_change
+      </span>
+      <span class="tag">suspected</span>
+<span class="tag">NEEDS EXPLICIT POLICY</span>      <span class="tag">info</span>
+    </div>
+    <h3><code>alpha_member</code> (member · alpha) &rarr; <code>GET /experimental/metrics</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>none</code> ·
+      <strong>Baseline:</strong> <code>deny</code> (HTTP 403) ·
+      <strong>Candidate:</strong> <code>allow</code> (HTTP 200)    </p>
+    <p>Access changed (deny -&gt; allow) with no explicit expected policy in manifest; add an expected_policies rule before classifying as a violation.</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6101/experimental/metrics -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+      <p><strong>Candidate (local-candidate):</strong> HTTP 200</p>
+      <pre>curl -X GET http://localhost:6102/experimental/metrics -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;metric&#34;: &#34;cpu_pct&#34;, &#34;value&#34;: 42}</pre>
+    </details>
+  </div>
+  <div class="card">
+    <div>
+      <span class="tag medium">
+        broken_expected_access
+      </span>
+      <span class="tag">confirmed</span>
+      <span class="tag">medium</span>
+    </div>
+    <h3><code>alpha_admin</code> (admin · alpha) &rarr; <code>GET /admin/config</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>allow</code> ·
+      <strong>Baseline:</strong> <code>allow</code> (HTTP 200) ·
+      <strong>Candidate:</strong> <code>deny</code> (HTTP 403)    </p>
+    <p>Expected &#39;allow&#39; access stopped working in candidate (allow -&gt; deny).</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 200</p>
+      <pre>curl -X GET http://localhost:6101/admin/config -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;config&#34;: &#34;prod-lab&#34;}</pre>
+      <p><strong>Candidate (local-candidate):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6102/admin/config -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+    </details>
+  </div>
+  <div class="card">
+    <div>
+      <span class="tag ok">
+        inconclusive
+      </span>
+      <span class="tag">inconclusive</span>
+      <span class="tag">info</span>
+    </div>
+    <h3><code>alpha_admin</code> (admin · alpha) &rarr; <code>GET /ops/audit</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>allow</code> ·
+      <strong>Baseline:</strong> <code>allow</code> (HTTP 200) ·
+      <strong>Candidate:</strong> <code>inconclusive</code> (HTTP 500)    </p>
+    <p>Insufficient evidence to classify drift: candidate=inconclusive (5xx-error-500)</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 200</p>
+      <pre>curl -X GET http://localhost:6101/ops/audit -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;events&#34;: 14}</pre>
+      <p><strong>Candidate (local-candidate):</strong> HTTP 500</p>
+      <pre>curl -X GET http://localhost:6102/ops/audit -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;backend crash&#34;}</pre>
+    </details>
+  </div>
+  <div class="card">
+    <div>
+      <span class="tag ok">
+        unchanged_unmodeled
+      </span>
+      <span class="tag">suspected</span>
+<span class="tag">NEEDS EXPLICIT POLICY</span>      <span class="tag">info</span>
+    </div>
+    <h3><code>alpha_admin</code> (admin · alpha) &rarr; <code>GET /experimental/metrics</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>none</code> ·
+      <strong>Baseline:</strong> <code>deny</code> (HTTP 403) ·
+      <strong>Candidate:</strong> <code>deny</code> (HTTP 403)    </p>
+    <p>Observed unchanged &#39;deny&#39; without an explicit expected policy in manifest.</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6101/experimental/metrics -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+      <p><strong>Candidate (local-candidate):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6102/experimental/metrics -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+    </details>
+  </div>
+  <div class="card">
+    <div>
+      <span class="tag ok">
+        inconclusive
+      </span>
+      <span class="tag">inconclusive</span>
+      <span class="tag">info</span>
+    </div>
+    <h3><code>beta_member</code> (member · beta) &rarr; <code>GET /tenants/alpha/docs/doc-1</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>deny</code> ·
+      <strong>Baseline:</strong> <code>deny</code> (HTTP 403) ·
+      <strong>Candidate:</strong> <code>inconclusive</code>    </p>
+    <p>Insufficient evidence to classify drift: candidate=inconclusive (timeout:ReadTimeout)</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6101/tenants/alpha/docs/doc-1 -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+    </details>
+  </div>
+  <div class="card">
+    <div>
+      <span class="tag ok">
+        approved_change
+      </span>
+      <span class="tag">confirmed</span>
+      <span class="tag">info</span>
+    </div>
+    <h3><code>beta_member</code> (member · beta) &rarr; <code>GET /reports/shared-q4</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>allow</code> ·
+      <strong>Baseline:</strong> <code>deny</code> (HTTP 403) ·
+      <strong>Candidate:</strong> <code>allow</code> (HTTP 200)    </p>
+    <p>Approved policy change [SEC-204] by [REDACTED]: Intentional read-only access granted to beta_member for shared Q4 summary.</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6101/reports/shared-q4 -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+      <p><strong>Candidate (local-candidate):</strong> HTTP 200</p>
+      <pre>curl -X GET http://localhost:6102/reports/shared-q4 -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;report&#34;: &#34;q4&#34;, &#34;summary&#34;: &#34;shared&#34;}</pre>
+    </details>
+  </div>
+  <div class="card">
+    <div>
+      <span class="tag ok">
+        inconclusive
+      </span>
+      <span class="tag">inconclusive</span>
+      <span class="tag">info</span>
+    </div>
+    <h3><code>beta_member</code> (member · beta) &rarr; <code>GET /ops/audit</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>deny</code> ·
+      <strong>Baseline:</strong> <code>deny</code> (HTTP 403) ·
+      <strong>Candidate:</strong> <code>inconclusive</code> (HTTP 200)    </p>
+    <p>Insufficient evidence to classify drift: candidate=inconclusive (ambiguous-empty-body)</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6101/ops/audit -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+      <p><strong>Candidate (local-candidate):</strong> HTTP 200</p>
+      <pre>curl -X GET http://localhost:6102/ops/audit -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>   </pre>
+    </details>
+  </div>
+  <div class="card">
+    <div>
+      <span class="tag ok">
+        unchanged_unmodeled
+      </span>
+      <span class="tag">suspected</span>
+<span class="tag">NEEDS EXPLICIT POLICY</span>      <span class="tag">info</span>
+    </div>
+    <h3><code>beta_member</code> (member · beta) &rarr; <code>GET /experimental/metrics</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>none</code> ·
+      <strong>Baseline:</strong> <code>deny</code> (HTTP 403) ·
+      <strong>Candidate:</strong> <code>deny</code> (HTTP 403)    </p>
+    <p>Observed unchanged &#39;deny&#39; without an explicit expected policy in manifest.</p>
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      <p><strong>Baseline (local-baseline):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6101/experimental/metrics -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+      <p><strong>Candidate (local-candidate):</strong> HTTP 403</p>
+      <pre>curl -X GET http://localhost:6102/experimental/metrics -H &#39;Authorization: Bearer [REDACTED]&#39;</pre>
+      <pre>{&#34;error&#34;: &#34;forbidden&#34;}</pre>
+    </details>
+  </div>
+
+  <footer>Generated by Doppel Authorization Drift Monitor v1.2.0 · Redaction enforced by default.</footer>
+</div>
+</body>
+</html>

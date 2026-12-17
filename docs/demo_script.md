@@ -125,6 +125,22 @@ OFFLINE path).
 
 ---
 
+## Scene 8 (`v1.2.0`) — Authorization Drift Monitor (Offline Access Matrix, ≈45s)
+
+```bash
+doppel drift compare \
+  --manifest benchmark/drift_fixtures/manifest.yaml \
+  --baseline benchmark/drift_fixtures/baseline_snapshot.json \
+  --candidate benchmark/drift_fixtures/candidate_snapshot.json \
+  --out /tmp/drift.json --report /tmp/drift.html
+
+python benchmark/drift_eval.py --strict
+```
+
+> "Beyond single-point scans, Doppel compares baseline and candidate authorization snapshots against an explicit versioned policy manifest—verifying policy/schema versions and refusing duplicate overwrites. Cross-tenant and role escalations only trigger violations when an explicit `deny` policy exists; ticketed changes (`SEC-204`) scoped to the active policy version clear cleanly; unmodeled endpoints stay `suspected` (`requires_policy`) rather than guessing; and timeouts, `5xx`, `404`s, empty `[]` lists, HTML login forms, and malformed JSON stay `inconclusive` (with opt-in `--fail-on-violation` / `--fail-on-inconclusive` CI gates)."
+
+---
+
 ## Fallback notes
 
 - If Ollama is slow/unavailable, use the **[OFFLINE]** commands throughout — Scenes 5

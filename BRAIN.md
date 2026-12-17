@@ -168,11 +168,19 @@ doppel/
 │   │   └── bfla.py
 │   ├── scoring/
 │   │   └── confidence.py       signal-based scoring
+│   ├── drift/                  Authorization Drift Monitor (v1.2.0)
+│   │   ├── models.py           DriftManifest, DriftSnapshot, DriftReport schemas
+│   │   ├── collector.py        authorized local snapshot probe + file loaders
+│   │   ├── comparator.py       policy-enforced diff engine + optional AI advisory
+│   │   ├── report.py           redacted Drift JSON/HTML writer
+│   │   └── template.html       self-contained matrix HTML report
 │   └── report/
 │       ├── generator.py
 │       └── template.html
 ├── benchmark/
 │   ├── ground_truth.yaml       known bugs in VAmPI + crAPI
+│   ├── drift_eval.py           synthetic authorization drift benchmark
+│   ├── drift_fixtures/         synthetic manifest, snapshots & sample reports
 │   ├── local_eval.py           isolated local fixture + negative-control eval
 │   ├── run_eval.py             precision / recall / F1 per arm
 │   └── results/
@@ -547,6 +555,14 @@ doppel scan --replay cassettes/vampi/          # offline, for demos
 
 # eval
 python benchmark/run_eval.py
+python benchmark/local_eval.py
+python benchmark/drift_eval.py --advisory
+
+# authorization drift monitor (snapshot comparison)
+doppel drift compare -m benchmark/drift_fixtures/manifest.yaml \
+  -b benchmark/drift_fixtures/baseline_snapshot.json \
+  -c benchmark/drift_fixtures/candidate_snapshot.json \
+  --report drift.html
 
 # tests
 pytest -q

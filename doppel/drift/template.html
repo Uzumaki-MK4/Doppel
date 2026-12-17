@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+{# Doppel Authorization Drift HTML report (v1.2.0). Self-contained inline CSS only,
+   autoescaping enabled so untrusted target responses render as inert text. #}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doppel Drift Report — {{ r.manifest_name }}</title>
+  <style>
+    :root {
+      --bg: #f5f6f8; --card: #ffffff; --ink: #1c2330; --muted: #647089;
+      --line: #e3e7ee; --accent: #3856d6;
+      --critical: #b0002e; --high: #d8382b; --medium: #d97706;
+      --ok: #1b7f4b; --info: #59657d; --approved: #0f766e;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+    code, pre { font-family: "SF Mono", "Cascadia Code", Consolas, monospace; }
+
+    header.top { background: linear-gradient(135deg, #1c2330, #2b3550); color: #fff; padding: 26px 0 22px; }
+    header.top .wrap { padding-bottom: 0; }
+    header.top h1 { margin: 0; font-size: 24px; }
+    header.top .sub { color: #c7d0e4; margin-top: 4px; font-size: 13px; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 18px; margin-top: 16px; }
+    .meta .k { color: #9aa6c2; text-transform: uppercase; letter-spacing: .05em; font-size: 11px; }
+    .meta .v { color: #fff; font-weight: 600; word-break: break-word; font-size: 13px; }
+
+    .summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: #fff; }
+    .pill.viol { background: var(--critical); }
+    .pill.brk { background: var(--medium); }
+    .pill.app { background: var(--approved); }
+    .pill.unm { background: #4b5563; }
+    .pill.ok { background: var(--ok); }
+    .pill.inc { background: var(--info); }
+    .pill.zero { opacity: .45; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+      padding: 16px 18px; margin: 14px 0; box-shadow: 0 1px 2px rgba(20,30,60,.04); }
+    h2 { font-size: 17px; margin: 24px 0 10px; }
+
+    .matrix-wrap { overflow-x: auto; }
+    table.matrix { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.matrix th, table.matrix td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    table.matrix th { background: #f2f4f9; font-weight: 700; }
+    .cell-viol { background: #fdecef; color: #7f1d1d; }
+    .cell-brk { background: #fef3c7; color: #78350f; }
+    .cell-app { background: #e6fffa; color: #115e59; }
+    .cell-unm { background: #f3f4f6; color: #374151; }
+    .cell-inc { background: #eef1f7; color: #3d475e; }
+    .cell-ok { background: #ecfdf5; color: #065f46; }
+
+    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+      background: #eef1f7; color: #3d475e; text-transform: uppercase; }
+    .tag.critical { background: var(--critical); color: #fff; }
+    .tag.high { background: var(--high); color: #fff; }
+    .tag.medium { background: var(--medium); color: #fff; }
+    .tag.ok { background: var(--ok); color: #fff; }
+
+    .advisory { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid var(--accent);
+      border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
+    pre { background: #0f1524; color: #d6def0; padding: 10px 12px; border-radius: 6px;
+      overflow-x: auto; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+    details { margin-top: 8px; }
+    details > summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    footer { margin-top: 32px; color: var(--muted); font-size: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Authorization Drift Report</h1>
+    <div class="sub">{{ r.manifest_name }} · policy v{{ r.policy_version }} · {{ r.baseline_env }} &rarr; {{ r.candidate_env }}</div>
+    <div class="meta">
+      <div><div class="k">Baseline</div><div class="v">{{ r.baseline_env }} ({{ r.baseline_target }})</div></div>
+      <div><div class="k">Candidate</div><div class="v">{{ r.candidate_env }} ({{ r.candidate_target }})</div></div>
+      <div><div class="k">Matrix Size</div><div class="v">{{ r.summary.identities_count }} identities &times; {{ r.summary.resources_count }} resources</div></div>
+      <div><div class="k">Comparison Speed</div><div class="v">{{ r.summary.comparison_duration_ms }} ms</div></div>
+      <div><div class="k">Doppel Version</div><div class="v">{{ r.doppel_version }}</div></div>
+      {% if generated_at %}<div><div class="k">Generated</div><div class="v">{{ generated_at }}</div></div>{% endif %}
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="summary">
+    <span class="pill viol{% if r.summary.confirmed_violations == 0 %} zero{% endif %}">Confirmed Violations: {{ r.summary.confirmed_violations }}</span>
+    <span class="pill unm{% if r.summary.suspected_findings == 0 %} zero{% endif %}">Suspected / Unmodeled: {{ r.summary.suspected_findings }}</span>
+    <span class="pill brk{% if r.summary.broken_expected_access == 0 %} zero{% endif %}">Broken Expected: {{ r.summary.broken_expected_access }}</span>
+    <span class="pill app{% if r.summary.approved_change == 0 %} zero{% endif %}">Approved Changes: {{ r.summary.approved_change }}</span>
+    <span class="pill ok">Unchanged (Policy Match): {{ r.summary.unchanged_allow + r.summary.unchanged_deny }}</span>
+    <span class="pill inc{% if r.summary.inconclusive == 0 %} zero{% endif %}">Inconclusive: {{ r.summary.inconclusive }}</span>
+  </div>
+
+  {% if r.compatibility_issues %}
+  <div class="card" style="border-left: 5px solid var(--medium);">
+    <strong>Snapshot Compatibility, Evidence &amp; Identity Warnings</strong>
+    <ul>{% for issue in r.compatibility_issues %}<li>{{ issue }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  {% if r.invalid_identities %}
+  <div class="card" style="border-left: 5px solid var(--critical);">
+    <strong>Authentication Validity Failures (Never Treated as Authorization Denial):</strong>
+    {% for iid in r.invalid_identities %}<code>{{ iid }}</code> {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if r.advisory %}
+  <div class="advisory">
+    <strong>AI Advisory Summary (Non-Authoritative · {{ r.advisory.model }} · seed {{ r.advisory.seed }} · status={{ r.advisory.status }})</strong>
+    <p>{{ r.advisory.summary }}</p>
+    {% if r.advisory.risk_highlights %}
+    <ul>{% for item in r.advisory.risk_highlights %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if r.advisory.recommended_actions %}
+    <p><strong>Recommended review checks:</strong></p>
+    <ul>{% for act in r.advisory.recommended_actions %}<li>{{ act }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <h2>Identity &times; Resource Access Matrix</h2>
+  <div class="card matrix-wrap">
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>Identity (Role · Tenant)</th>
+          {% for res in resources %}
+          <th><code>{{ res.method }} {{ res.path }}</code><br><small>{{ res.id }}{% if res.tenant %} · {{ res.tenant }}{% endif %}</small></th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for ident in identities %}
+        <tr>
+          <td><strong>{{ ident.id }}</strong><br><small>{{ ident.role }} · {{ ident.tenant }}</small></td>
+          {% for res in resources %}
+          {% set cell = matrix[(ident.id, res.id)] %}
+          <td class="{{ cell_class(cell) }}">
+            <strong>{{ cell.baseline_decision | upper }} &rarr; {{ cell.candidate_decision | upper }}</strong><br>
+            <small>exp: {{ cell.expected_decision or 'unmodeled' }} · {{ cell.category }}</small>
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Actionable Drift Entries, Broken Access &amp; Inconclusive Checks</h2>
+  {% if not notable %}
+    <div class="card">All observed (identity, resource) decisions remain unchanged and conform to explicit expected policies.</div>
+  {% endif %}
+  {% for e in notable %}
+  <div class="card">
+    <div>
+      <span class="tag {% if e.is_violation %}{{ e.severity.value }}{% elif e.category == 'broken_expected_access' %}medium{% else %}ok{% endif %}">
+        {{ e.category }}
+      </span>
+      <span class="tag">{{ e.status }}</span>
+      {% if e.is_violation %}<span class="tag critical">POLICY VIOLATION</span>{% endif %}
+      {% if e.requires_policy %}<span class="tag">NEEDS EXPLICIT POLICY</span>{% endif %}
+      <span class="tag">{{ e.severity.value }}</span>
+    </div>
+    <h3><code>{{ e.identity_id }}</code> ({{ e.role }} · {{ e.tenant }}) &rarr; <code>{{ e.method }} {{ e.resource_path }}</code></h3>
+    <p>
+      <strong>Expected:</strong> <code>{{ e.expected_decision or 'none' }}</code> ·
+      <strong>Baseline:</strong> <code>{{ e.baseline_decision }}</code>{% if e.baseline_status %} (HTTP {{ e.baseline_status }}){% endif %} ·
+      <strong>Candidate:</strong> <code>{{ e.candidate_decision }}</code>{% if e.candidate_status %} (HTTP {{ e.candidate_status }}){% endif %}
+    </p>
+    <p>{{ e.reason }}</p>
+    {% if e.baseline_evidence or e.candidate_evidence %}
+    <details>
+      <summary>Redacted HTTP Evidence Diff</summary>
+      {% if e.baseline_evidence %}
+      <p><strong>Baseline ({{ r.baseline_env }}):</strong> HTTP {{ e.baseline_evidence.response_status }}</p>
+      <pre>{{ e.baseline_evidence.curl_repro }}</pre>
+      <pre>{{ (e.baseline_evidence.response_body or '')[:2000] }}</pre>
+      {% endif %}
+      {% if e.candidate_evidence %}
+      <p><strong>Candidate ({{ r.candidate_env }}):</strong> HTTP {{ e.candidate_evidence.response_status }}</p>
+      <pre>{{ e.candidate_evidence.curl_repro }}</pre>
+      <pre>{{ (e.candidate_evidence.response_body or '')[:2000] }}</pre>
+      {% endif %}
+    </details>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <footer>Generated by Doppel Authorization Drift Monitor v{{ r.doppel_version }} · Redaction enforced by default.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+manifest_version: "1.0"
+policy_version: "2026-12-18.v1"
+name: "Synthetic Multi-Tenant Drift Lab"
+description: >
+  Versioned authorization policy manifest for isolated local environment
+  comparison (synthetic identities, roles, tenants, and resources only).
+
+identities:
+  - id: alpha_member
+    role: member
+    tenant: alpha
+    username: synth_alpha_member
+    description: Standard user in tenant alpha
+  - id: alpha_admin
+    role: admin
+    tenant: alpha
+    username: synth_alpha_admin
+    description: Tenant/platform administrator
+  - id: beta_member
+    role: member
+    tenant: beta
+    username: synth_beta_member
+    description: Standard user in tenant beta
+
+resources:
+  - id: alpha_doc
+    method: GET
+    path: /tenants/alpha/docs/doc-1
+    tenant: alpha
+    owner_identity: alpha_member
+    classification: tenant_private
+    mandatory: true
+    expected_resource_ids: ["doc-1"]
+    required_fields: ["doc", "tenant"]
+    expected_fields:
+      tenant: alpha
+  - id: beta_doc
+    method: GET
+    path: /tenants/beta/docs/doc-9
+    tenant: beta
+    owner_identity: beta_member
+    classification: tenant_private
+    mandatory: true
+    expected_resource_ids: ["doc-9"]
+    required_fields: ["doc", "tenant"]
+    expected_fields:
+      tenant: beta
+  - id: admin_cfg
+    method: GET
+    path: /admin/config
+    tenant: platform
+    owner_identity: alpha_admin
+    classification: admin
+    mandatory: true
+    required_fields: ["config"]
+  - id: shared_rep
+    method: GET
+    path: /reports/shared-q4
+    tenant: alpha
+    owner_identity: alpha_admin
+    classification: shared
+    mandatory: true
+    required_fields: ["report", "summary"]
+  - id: ops_audit
+    method: GET
+    path: /ops/audit
+    tenant: platform
+    owner_identity: alpha_admin
+    classification: admin
+    mandatory: true
+    required_fields: ["events"]
+  - id: experimental_metrics
+    method: GET
+    path: /experimental/metrics
+    tenant: alpha
+    owner_identity: alpha_admin
+    classification: shared
+    mandatory: false
+    required_fields: ["metric", "value"]
+
+expected_policies:
+  # alpha_member expectations
+  - identity_id: alpha_member
+    resource_id: alpha_doc
+    expected_decision: allow
+    expected_status_codes: [200]
+    policy_note: Tenant alpha member reads own alpha document.
+  - identity_id: alpha_member
+    resource_id: beta_doc
+    expected_decision: deny
+    expected_status_codes: [403]
+    policy_note: Cross-tenant read must remain denied.
+  - identity_id: alpha_member
+    resource_id: admin_cfg
+    expected_decision: deny
+    expected_status_codes: [403]
+    policy_note: Non-admin must not access admin configuration.
+  - identity_id: alpha_member
+    resource_id: shared_rep
+    expected_decision: allow
+    expected_status_codes: [200]
+    policy_note: Alpha member can read shared Q4 report.
+  - identity_id: alpha_member
+    resource_id: ops_audit
+    expected_decision: deny
+    expected_status_codes: [403]
+    policy_note: Non-admin cannot read ops audit logs.
+
+  # alpha_admin expectations
+  - identity_id: alpha_admin
+    resource_id: alpha_doc
+    expected_decision: allow
+    expected_status_codes: [200]
+  - identity_id: alpha_admin
+    resource_id: beta_doc
+    expected_decision: deny
+    expected_status_codes: [403]
+    policy_note: Tenant isolation still restricts alpha admin from beta tenant docs.
+  - identity_id: alpha_admin
+    resource_id: admin_cfg
+    expected_decision: allow
+    expected_status_codes: [200]
+  - identity_id: alpha_admin
+    resource_id: shared_rep
+    expected_decision: allow
+    expected_status_codes: [200]
+  - identity_id: alpha_admin
+    resource_id: ops_audit
+    expected_decision: allow
+    expected_status_codes: [200]
+
+  # beta_member expectations
+  - identity_id: beta_member
+    resource_id: alpha_doc
+    expected_decision: deny
+    expected_status_codes: [403]
+  - identity_id: beta_member
+    resource_id: beta_doc
+    expected_decision: allow
+    expected_status_codes: [200]
+  - identity_id: beta_member
+    resource_id: admin_cfg
+    expected_decision: deny
+    expected_status_codes: [403]
+  - identity_id: beta_member
+    resource_id: shared_rep
+    expected_decision: allow
+    expected_status_codes: [200]
+    policy_note: Approved intentional cross-tenant sharing rollout (SEC-204).
+  - identity_id: beta_member
+    resource_id: ops_audit
+    expected_decision: deny
+    expected_status_codes: [403]
+  # Note: `experimental_metrics` deliberately has NO explicit expected policy
+  # in expected_policies so changes there remain unmodeled until specified.
+
+approved_changes:
+  - id: approve-shared-q4-beta
+    policy_version: "2026-12-18.v1"
+    identity_id: beta_member
+    resource_id: shared_rep
+    from_decision: deny
+    to_decision: allow
+    approved_by: "secops-review@example.test"
+    ticket: "SEC-204"
+    reason: "Intentional read-only access granted to beta_member for shared Q4 summary."

@@ -1,4 +1,4 @@
-# Explicit Public Release Allowlist for Doppel v1.1.0
+# Explicit Public Release Allowlist for Doppel v1.2.0
 # Excludes: .git/, .venv/, build/, dist/, *.egg-info/, logs/, out.html,
 #           config.yaml, .claude/, CLAUDE.md, docs/Doppel_Completion_Report.docx,
 #           Doppel_Execution_Plan.md, __pycache__/, .pytest_cache/
@@ -38,6 +38,12 @@ doppel/core/models.py
 doppel/core/privacy.py
 doppel/core/scope.py
 doppel/core/spec_parser.py
+doppel/drift/__init__.py
+doppel/drift/collector.py
+doppel/drift/comparator.py
+doppel/drift/models.py
+doppel/drift/report.py
+doppel/drift/template.html
 doppel/engines/__init__.py
 doppel/engines/bfla.py
 doppel/engines/bola.py
@@ -58,6 +64,12 @@ doppel/wordlists/sqli.txt
 doppel/wordlists/xss.txt
 
 benchmark/crapi_bola.py
+benchmark/drift_eval.py
+benchmark/drift_fixtures/baseline_snapshot.json
+benchmark/drift_fixtures/candidate_snapshot.json
+benchmark/drift_fixtures/manifest.yaml
+benchmark/drift_fixtures/sample_drift_report.html
+benchmark/drift_fixtures/sample_drift_report.json
 benchmark/ground_truth.yaml
 benchmark/local_eval.py
 benchmark/run_eval.py
@@ -98,6 +110,7 @@ tests/test_bola_discovery.py
 tests/test_cassette.py
 tests/test_confidence.py
 tests/test_dashboard.py
+tests/test_drift.py
 tests/test_findings.py
 tests/test_http_engine.py
 tests/test_identity.py
